@@ -1,0 +1,116 @@
+<div class="space-y-6">
+  <!-- Member Balances List -->
+  <div class="space-y-2">
+    <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Member Balances</div>
+    <div class="border border-[var(--color-border)] rounded-lg overflow-hidden divide-y divide-[var(--color-border-subtle)] bg-[var(--color-surface)]">
+      @for (bal of balances(); track bal.memberId) {
+        <div class="flex items-center justify-between p-3 text-xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <!-- Initials Circle -->
+            <div 
+              class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white font-mono shrink-0 shadow-sm" 
+              [style.backgroundColor]="bal.avatarColor">
+              {{ bal.name.slice(0, 1).toUpperCase() }}
+            </div>
+            
+            <div class="min-w-0 flex flex-col">
+              <span class="font-medium truncate">{{ bal.name }}</span>
+              <span class="text-[9px] text-[var(--color-text-tertiary)] font-mono">
+                Paid: {{ bal.paid | currencyFormat: group().currency }}
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <!-- Balance number -->
+            <div class="text-right font-mono">
+              @if (bal.balance > 0.005) {
+                <span class="text-[var(--color-owed)] font-semibold">+{{ bal.balance | currencyFormat: group().currency }}</span>
+              } @else if (bal.balance < -0.005) {
+                <span class="text-[var(--color-owe)] font-semibold">{{ bal.balance | currencyFormat: group().currency }}</span>
+              } @else {
+                <span class="text-[var(--color-text-tertiary)]">Settled</span>
+              }
+            </div>
+
+            <!-- Remove Member option if balance is zero -->
+            @if (canRemove(bal.memberId)) {
+              <button 
+                type="button"
+                (click)="onRemoveMember(bal.memberId)" 
+                class="p-1 rounded text-[var(--color-text-tertiary)] hover:text-[var(--color-error)] hover:bg-[var(--color-owe-subtle)] transition-colors cursor-pointer"
+                title="Remove Member from Group">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Settle Up Suggestions and Debt Simplification Toggle -->
+  <div class="space-y-3 pt-2">
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Settle Up Suggestions</span>
+      
+      <!-- Optimizer ToggleSegment controller -->
+      <div class="flex bg-[var(--color-bg-secondary)] border border-[var(--color-border)] p-0.5 rounded-md text-[9px] font-mono font-bold select-none shrink-0">
+        <button 
+          type="button"
+          (click)="showSimplified.set(true)" 
+          [class.bg-[var(--color-surface)]]="showSimplified()" 
+          [class.text-[var(--color-accent)]]="showSimplified()"
+          class="px-2 py-0.5 rounded cursor-pointer transition-all outline-none">
+          SIMPLIFIED
+        </button>
+        <button 
+          type="button"
+          (click)="showSimplified.set(false)" 
+          [class.bg-[var(--color-surface)]] Barbar="!showSimplified()" 
+          [class.bg-[var(--color-surface)]]="!showSimplified()"
+          [class.text-[var(--color-accent)]]="!showSimplified()"
+          class="px-2 py-0.5 rounded cursor-pointer transition-all outline-none">
+          NAIVE
+        </button>
+      </div>
+    </div>
+
+    <!-- Payment List -->
+    @if (activeDebts().length === 0) {
+      <div class="bg-[var(--color-owed-subtle)] border border-[var(--color-success)]/20 p-4 rounded-lg text-center flex flex-col items-center justify-center space-y-2">
+        <div class="w-8 h-8 rounded-full bg-[var(--color-success)] text-white flex items-center justify-center shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <div class="space-y-0.5">
+          <div class="text-xs font-semibold text-[var(--color-success)]">All Settled Up!</div>
+          <div class="text-[10px] text-[var(--color-text-secondary)]">There are no outstanding balances in this group.</div>
+        </div>
+      </div>
+    } @else {
+      <!-- Debt Optimizer path display -->
+      <div class="space-y-2 font-mono text-[11px]">
+        <div class="bg-[var(--color-bg-secondary)] border border-[var(--color-border-subtle)] rounded-lg p-3 space-y-2.5">
+          @for (debt of activeDebts(); track debt.fromId + '-' + debt.toId) {
+            <div class="flex items-center justify-between gap-2 border-b border-[var(--color-border-subtle)] last:border-0 pb-2 last:pb-0">
+              <div class="min-w-0 flex-grow flex items-center gap-1.5 font-sans text-xs">
+                <span class="font-semibold truncate max-w-[70px]" [attr.title]="debt.fromName">{{ debt.fromName }}</span>
+                <span class="text-[10px] text-[var(--color-text-tertiary)] shrink-0 font-mono">owes</span>
+                <span class="font-semibold truncate max-w-[70px]" [attr.title]="debt.toName">{{ debt.toName }}</span>
+              </div>
+              <span class="text-[var(--color-owe)] font-semibold shrink-0">
+                {{ debt.amount | currencyFormat: group().currency }}
+              </span>
+            </div>
+          }
+        </div>
+
+        @if (showSimplified()) {
+          <p class="text-[9px] text-[var(--color-text-tertiary)] italic leading-snug px-1">
+            * Debt Simplification matches net balances to settle group debts using the minimum number of transactions (reducing friction).
+          </p>
+        }
+      </div>
+    }
+  </div>
+</div>

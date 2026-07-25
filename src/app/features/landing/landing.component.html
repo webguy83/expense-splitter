@@ -1,0 +1,227 @@
+<div class="min-h-screen bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] transition-colors duration-150 flex flex-col">
+  <!-- Top Navigation Header -->
+  <header class="border-b border-[var(--color-border-subtle)] px-6 py-4 flex justify-between items-center bg-[var(--color-bg-secondary)] shadow-sm">
+    <div class="flex items-center gap-3">
+      <!-- Monospaced fintech style logo -->
+      <span class="font-mono text-lg font-bold tracking-wider text-[var(--color-accent)]">EXPENSE SPLITTER</span>
+      <span class="bg-[var(--color-accent-subtle)] text-[var(--color-accent)] font-mono text-[10px] uppercase font-bold px-2 py-0.5 rounded-sm">Beta</span>
+    </div>
+    <div class="flex items-center gap-4">
+      <app-theme-toggle></app-theme-toggle>
+      
+      @if (isAuthenticated()) {
+        <a href="/dashboard" class="px-4 py-1.5 rounded-md text-xs font-semibold bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] transition-all duration-150 shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus)]">Dashboard</a>
+      } @else {
+        <button (click)="openAuthModal(false)" class="text-xs font-semibold hover:text-[var(--color-text-primary)] text-[var(--color-text-secondary)] transition-colors duration-150 cursor-pointer">Sign In</button>
+        <button (click)="openAuthModal(true)" class="px-4 py-1.5 rounded-md text-xs font-semibold bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] transition-all duration-150 shadow-sm cursor-pointer">Sign Up</button>
+      }
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main class="flex-grow flex flex-col justify-center max-w-4xl mx-auto px-6 py-12 md:py-24 text-center">
+    <div class="space-y-6">
+      <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight leading-tight max-w-3xl mx-auto">
+        Split expenses. Settle up.<br/>
+        <span class="text-[var(--color-accent)]">Stay friends.</span>
+      </h1>
+      <p class="text-base md:text-lg text-[var(--color-text-secondary)] max-w-2xl mx-auto font-sans leading-relaxed">
+        A precise, multi-currency cost sharing tool designed for roommates, travelers, and friend groups. Log expenses in USD, JPY, EUR, and more. Calculate balances and settle debts instantly with no spreadsheets or mental math.
+      </p>
+
+      <div class="pt-6 flex flex-col sm:flex-row gap-4 justify-center items-center">
+        @if (isAuthenticated()) {
+          <a href="/dashboard" class="w-full sm:w-auto px-8 py-3 rounded-md text-sm font-semibold bg-[var(--color-accent)] text-[var(--color-accent-text)] hover:bg-[var(--color-accent-hover)] shadow-md transition-all duration-150 text-center">Open Dashboard</a>
+        } @else {
+          <button (click)="openAuthModal(true)" class="w-full sm:w-auto px-8 py-3 rounded-md text-sm font-semibold bg-[var(--color-accent)] text-[var(--color-accent-text)] hover:bg-[var(--color-accent-hover)] shadow-md transition-all duration-150 cursor-pointer">Create Free Account</button>
+          <button (click)="tryAsGuest()" class="w-full sm:w-auto px-8 py-3 rounded-md text-sm font-semibold bg-[var(--color-surface)] border border-[var(--color-border)] hover:bg-[var(--color-bg-tertiary)] transition-all duration-150 cursor-pointer text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">Try as Guest</button>
+        }
+      </div>
+      
+      <!-- Currency Info Banner -->
+      <div class="pt-2 text-xs font-mono text-[var(--color-text-tertiary)] flex items-center justify-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[var(--color-success)]"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>
+        Supports: USD, EUR, GBP, JPY, CAD, AUD, CHF, CNY, INR, MXN
+      </div>
+    </div>
+
+    <!-- Feature Grid -->
+    <div class="mt-20 grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+      <div class="bg-[var(--color-surface)] border border-[var(--color-border-subtle)] p-6 rounded-lg shadow-sm space-y-3">
+        <div class="text-[var(--color-accent)] bg-[var(--color-accent-subtle)] w-fit p-2 rounded-md">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01 M18 12h.01"/></svg>
+        </div>
+        <h3 class="text-base font-semibold">Multi-Currency & API Rates</h3>
+        <p class="text-xs text-[var(--color-text-secondary)] leading-relaxed">
+          Log expenses in any currency. Balances are calculated in the group's default currency using live cached conversion rates. Override exchange rates manually when needed.
+        </p>
+      </div>
+
+      <div class="bg-[var(--color-surface)] border border-[var(--color-border-subtle)] p-6 rounded-lg shadow-sm space-y-3">
+        <div class="text-[var(--color-success)] bg-[var(--color-owed-subtle)] w-fit p-2 rounded-md">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v5h5"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>
+        </div>
+        <h3 class="text-base font-semibold">Advanced Splits</h3>
+        <p class="text-xs text-[var(--color-text-secondary)] leading-relaxed">
+          Split costs equally, specify exact amount shares, or allocate by percentages or weighted parts. The rounding logic ensures all cent allocations sum perfectly.
+        </p>
+      </div>
+
+      <div class="bg-[var(--color-surface)] border border-[var(--color-border-subtle)] p-6 rounded-lg shadow-sm space-y-3">
+        <div class="text-[#8B5CF6] bg-[#8B5CF6]/10 w-fit p-2 rounded-md">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        </div>
+        <h3 class="text-base font-semibold">Simplified Debt Settlements</h3>
+        <p class="text-xs text-[var(--color-text-secondary)] leading-relaxed">
+          Our algorithm resolves cross-owing debts inside a group. It greedily matches members to calculate the minimum number of transactions needed to completely settle all balances.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Auth Modal Dialog -->
+  @if (showAuthModal()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+      <div class="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl w-full max-w-md shadow-2xl overflow-hidden transition-all transform scale-100 flex flex-col">
+        <!-- Modal Header -->
+        <div class="px-6 py-4 border-b border-[var(--color-border-subtle)] flex justify-between items-center bg-[var(--color-bg-secondary)]">
+          <h2 class="text-base font-bold tracking-tight text-[var(--color-text-primary)]">
+            {{ isSignUpMode() ? 'Create your Account' : 'Sign In to Account' }}
+          </h2>
+          <button (click)="closeAuthModal()" class="text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] cursor-pointer outline-none">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- Firebase status warning banner -->
+        @if (!isFirebaseActive()) {
+          <div class="bg-[var(--color-owe-subtle)] text-[var(--color-owe)] px-6 py-2 border-b border-[var(--color-border-subtle)] text-[11px] font-mono flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+            Using Local Simulation Mode (Firebase is unconfigured)
+          </div>
+        }
+
+        <!-- Modal Body / Form -->
+        <form (submit)="onSubmit(); $event.preventDefault()" class="p-6 space-y-4 flex-grow">
+          <!-- Auth Errors -->
+          @if (authError()) {
+            <div class="p-3 bg-[var(--color-owe-subtle)] text-[var(--color-owe)] rounded-md text-xs border border-[var(--color-owe)]/20">
+              {{ authError() }}
+            </div>
+          }
+
+          <!-- Social Sign-In Option Grid -->
+          <div class="grid grid-cols-2 gap-3">
+            <button 
+              type="button" 
+              (click)="onGoogleSignIn()"
+              class="py-2 px-3 bg-[var(--color-bg-primary)] hover:bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] text-[var(--color-text-primary)] rounded-md text-xs font-semibold shadow-sm transition-colors duration-150 flex items-center justify-center gap-2 cursor-pointer outline-none">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+              Google
+            </button>
+            <button 
+              type="button" 
+              (click)="onGithubSignIn()"
+              class="py-2 px-3 bg-[var(--color-bg-primary)] hover:bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] text-[var(--color-text-primary)] rounded-md text-xs font-semibold shadow-sm transition-colors duration-150 flex items-center justify-center gap-2 cursor-pointer outline-none">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z"/></svg>
+              GitHub
+            </button>
+          </div>
+
+          <!-- Divider -->
+          <div class="flex items-center gap-3 py-1 font-mono text-[9px] text-[var(--color-text-tertiary)] uppercase font-semibold">
+            <div class="flex-grow h-px bg-[var(--color-border-subtle)]"></div>
+            <span>or use email credentials</span>
+            <div class="flex-grow h-px bg-[var(--color-border-subtle)]"></div>
+          </div>
+
+          <!-- Sign Up fields only -->
+          @if (isSignUpMode()) {
+            <div class="space-y-1">
+              <label class="text-[11px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider block">Full Name</label>
+              <input 
+                type="text" 
+                [formField]="authForm.name" 
+                class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] placeholder-[var(--color-text-tertiary)]" 
+                placeholder="Alex Chen" />
+              @if (authForm.name().touched() && authForm.name().errors().length) {
+                <span class="text-[10px] text-[var(--color-error)] block">{{ authForm.name().errors()[0].message }}</span>
+              }
+            </div>
+          }
+
+          <!-- Email Field -->
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider block">Email Address</label>
+            <input 
+              type="email" 
+              [formField]="authForm.email" 
+              class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] placeholder-[var(--color-text-tertiary)]" 
+              placeholder="alex@example.com" />
+            @if (authForm.email().touched() && authForm.email().errors().length) {
+              <span class="text-[10px] text-[var(--color-error)] block">{{ authForm.email().errors()[0].message }}</span>
+            }
+          </div>
+
+          <!-- Password Field -->
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider block">Password</label>
+            <input 
+              type="password" 
+              [formField]="authForm.password" 
+              class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] placeholder-[var(--color-text-tertiary)]" 
+              placeholder="••••••••" />
+            @if (authForm.password().touched() && authForm.password().errors().length) {
+              <span class="text-[10px] text-[var(--color-error)] block">{{ authForm.password().errors()[0].message }}</span>
+            }
+          </div>
+
+          <!-- Avatar Color Selection (Sign Up only) -->
+          @if (isSignUpMode()) {
+            <div class="space-y-2">
+              <label class="text-[11px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider block">Profile Accent Color</label>
+              <div class="flex flex-wrap gap-2">
+                @for (color of avatarColors; track color) {
+                  <button 
+                    type="button" 
+                    (click)="selectColor(color)" 
+                    [style.backgroundColor]="color" 
+                    class="w-6 h-6 rounded-full cursor-pointer relative transition-all hover:scale-110 flex items-center justify-center">
+                    @if (formModel().color === color) {
+                      <span class="w-2 h-2 bg-white rounded-full"></span>
+                    }
+                  </button>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Submit Action -->
+          <div class="pt-2">
+            <button 
+              type="submit" 
+              [disabled]="authForm().invalid()"
+              class="w-full py-2 bg-[var(--color-accent)] text-[var(--color-accent-text)] hover:bg-[var(--color-accent-hover)] rounded-md text-xs font-semibold shadow transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+              {{ isSignUpMode() ? 'Register & Sign In' : 'Sign In' }}
+            </button>
+          </div>
+
+          <!-- Mode Switcher -->
+          <div class="text-center pt-2">
+            <button 
+              type="button"
+              (click)="toggleAuthMode()" 
+              class="text-[11px] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] underline cursor-pointer">
+              {{ isSignUpMode() ? 'Already have an account? Sign In' : 'New here? Create an Account' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Page Footer -->
+  <footer class="border-t border-[var(--color-border-subtle)] py-6 text-center text-xs font-mono text-[var(--color-text-tertiary)] bg-[var(--color-bg-secondary)]">
+    <div>EXPENSE SPLITTER © 2026. Designed for Frontend Mentor.</div>
+  </footer>
+</div>

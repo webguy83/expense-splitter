@@ -1,0 +1,313 @@
+<div class="min-h-screen bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] transition-colors duration-150 flex flex-col md:flex-row overflow-hidden">
+  
+  <!-- Left Navigation Sidebar -->
+  <aside class="w-full md:w-[var(--sidebar-width)] bg-[var(--color-bg-secondary)] border-r border-[var(--color-border)] flex flex-col shrink-0">
+    <!-- Header -->
+    <div class="p-4 border-b border-[var(--color-border-subtle)] flex items-center justify-between">
+      <span class="font-mono text-sm font-bold tracking-wider text-[var(--color-accent)]">EXPENSE SPLITTER</span>
+      <button (click)="openAddGroup($event)" class="p-1 rounded-md bg-[var(--color-bg-tertiary)] hover:bg-[var(--color-border)] text-[var(--color-text-primary)] transition-colors cursor-pointer" title="Create New Group">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+      </button>
+    </div>
+
+    <!-- Groups List Sidebar component -->
+    <div class="flex-grow overflow-y-auto">
+      <app-group-list 
+        [groups]="groups()" 
+        [activeId]="activeGroupId()" 
+        (selectGroup)="selectGroup($event)"
+        (createGroup)="openAddGroup()">
+      </app-group-list>
+    </div>
+
+    <!-- User Profile & Footer Section: Pinned to bottom on mobile, side-docked on desktop -->
+    <div class="fixed bottom-0 left-0 right-0 z-30 md:relative md:bottom-auto md:left-auto md:right-auto bg-[var(--color-bg-secondary)] border-t md:border-t-0 md:border-b-0 border-[var(--color-border)] p-3 md:p-4 flex flex-row md:flex-col items-center md:items-stretch justify-between md:justify-start gap-4 md:gap-3 shadow-lg md:shadow-none">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold font-mono shrink-0 shadow-sm" [style.backgroundColor]="currentUser()?.avatarColor || '#5B8DEF'">
+          {{ (currentUser()?.name?.slice(0, 2) || 'U').toUpperCase() }}
+        </div>
+        <div class="flex-grow min-w-0">
+          <div class="text-xs font-semibold truncate">{{ currentUser()?.name || 'Local User' }}</div>
+          <div class="text-[10px] text-[var(--color-text-tertiary)] truncate">{{ currentUser()?.email || 'offline mode' }}</div>
+        </div>
+      </div>
+      
+      <div class="flex items-center md:justify-between gap-3 shrink-0">
+        <app-theme-toggle></app-theme-toggle>
+        <button (click)="handleSignOut()" class="px-2.5 py-1.5 rounded border border-[var(--color-border)] text-[10px] font-mono font-medium hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-error)] transition-colors cursor-pointer outline-none">
+          SIGN OUT
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Application Workspace -->
+  <main class="flex-grow flex flex-col min-w-0 overflow-y-auto relative pb-16 md:pb-0">
+    @if (isLoading()) {
+      <!-- Simple clean loading skeleton -->
+      <div class="flex-grow flex flex-col items-center justify-center space-y-3">
+        <div class="w-8 h-8 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin"></div>
+        <div class="font-mono text-xs text-[var(--color-text-tertiary)]">LOADING WORKSPACE...</div>
+      </div>
+    } @else if (activeGroup()) {
+      <!-- Active Group Header Bar -->
+      <header class="border-b border-[var(--color-border-subtle)] px-6 py-4 flex flex-col sm:flex-row justify-between sm:items-center bg-[var(--color-surface)] gap-3">
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-[var(--color-text-primary)]">{{ activeGroup()?.name }}</h1>
+          <p class="text-xs text-[var(--color-text-secondary)] mt-0.5">{{ activeGroup()?.description }}</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button (click)="openAddMember($event)" class="px-3 py-1.5 rounded-md border border-[var(--color-border)] text-xs font-medium hover:bg-[var(--color-bg-secondary)] transition-colors cursor-pointer">
+            + Add Member
+          </button>
+          <button (click)="openAddExpense($event)" class="px-3 py-1.5 rounded-md bg-[var(--color-accent)] text-[var(--color-accent-text)] hover:bg-[var(--color-accent-hover)] text-xs font-semibold shadow-sm transition-colors cursor-pointer">
+            + Log Expense
+          </button>
+          <button (click)="openSettleUp($event)" class="px-3 py-1.5 rounded-md bg-[var(--color-success)] text-[var(--color-success-text)] hover:bg-[var(--color-success-hover)] text-xs font-semibold shadow-sm transition-colors cursor-pointer">
+            Settle Up
+          </button>
+          <button (click)="handleDeleteGroup()" class="p-1.5 rounded-md border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:text-[var(--color-error)] hover:bg-[var(--color-owe-subtle)] transition-colors cursor-pointer" title="Delete Group">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Active Group Workspace Grid -->
+      <div class="flex-grow p-6 flex flex-col lg:flex-row gap-6 overflow-y-auto">
+        <!-- Left Side: Summary Metrics & Transactions Timeline -->
+        <div class="flex-grow lg:max-w-[var(--content-max-width)] flex flex-col gap-6">
+          <!-- Group Summary Metrics component -->
+          <app-group-summary [group]="activeGroup()!" [currency]="activeGroup()!.currency"></app-group-summary>
+
+          <!-- Chronological Activity & Expense List Timeline -->
+          <div class="bg-[var(--color-surface)] border border-[var(--color-border-subtle)] rounded-lg p-5 flex flex-col">
+            <h2 class="text-sm font-semibold text-[var(--color-text-primary)] mb-4">
+              Activity Timeline
+            </h2>
+            <app-expense-list 
+              [group]="activeGroup()!" 
+              [selectedExpenseId]="selectedExpenseId()"
+              [selectedSettlementId]="selectedSettlementId()"
+              (viewExpense)="viewExpenseDetails($event)"
+              (viewSettlement)="viewSettlementDetails($event)">
+            </app-expense-list>
+          </div>
+        </div>
+
+        <!-- Right Side: Balances & Settle Up Suggestions -->
+        <div class="w-full lg:w-[var(--detail-pane-width)] flex flex-col gap-6 shrink-0">
+          <div class="bg-[var(--color-surface)] border border-[var(--color-border-subtle)] rounded-lg p-5">
+            <h2 class="text-sm font-semibold text-[var(--color-text-primary)] mb-4">
+              Balances & Settle Suggestions
+            </h2>
+            <app-balance-sheet 
+              [group]="activeGroup()!"
+              (removeMember)="handleRemoveMember($event)">
+            </app-balance-sheet>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <!-- Zero state when no groups exist -->
+      <div class="flex-grow flex flex-col items-center justify-center p-6 text-center space-y-4">
+        <div class="text-[var(--color-text-tertiary)]">
+          <svg xmlns="http://www.w3.org/2000/svg" class="mx-auto" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="space-y-1">
+          <h3 class="text-base font-bold">Welcome to Expense Splitter</h3>
+          <p class="text-xs text-[var(--color-text-secondary)] max-w-sm mx-auto">Create a group to start tracking expenses, splitting rent, or managing trips with friends.</p>
+        </div>
+        <button (click)="openAddGroup()" class="px-4 py-2 bg-[var(--color-accent)] text-[var(--color-accent-text)] hover:bg-[var(--color-accent-hover)] rounded-md text-xs font-semibold transition-colors cursor-pointer shadow-sm">
+          + Create New Group
+        </button>
+      </div>
+    }
+
+    <!-- Slide-in Right Drawer (Expense/Settlement details) -->
+    @if (selectedExpenseId() || selectedSettlementId()) {
+      <div class="absolute right-0 top-0 bottom-0 z-40 w-full sm:w-[var(--detail-pane-width)] bg-[var(--color-surface)] border-l border-[var(--color-border)] shadow-2xl flex flex-col">
+        <div class="p-4 border-b border-[var(--color-border-subtle)] flex items-center justify-between bg-[var(--color-bg-secondary)]">
+          <span class="text-xs font-bold uppercase tracking-wider text-[var(--color-text-secondary)] font-sans">Details</span>
+          <button (click)="closeAllDrawers()" class="p-1 rounded-md text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-bg-tertiary)] cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+          </button>
+        </div>
+        
+        <div class="flex-grow overflow-y-auto">
+          <app-expense-detail
+            [expense]="selectedExpense()"
+            [settlement]="selectedSettlement()"
+            [group]="activeGroup()!"
+            (closeDetails)="closeAllDrawers()"
+            (editExpense)="openEditExpense($event)"
+            (deleteExpense)="groupService.deleteExpense(activeGroup()!.id, $event); closeAllDrawers()"
+            (deleteSettlement)="groupService.deleteSettlement(activeGroup()!.id, $event); closeAllDrawers()">
+          </app-expense-detail>
+        </div>
+      </div>
+    }
+  </main>
+
+  <!-- Add Group Dialog Modal -->
+  @if (showAddGroupModal()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" (click)="closeAddGroupModal()">
+      <div 
+        role="dialog" 
+        aria-modal="true" 
+        aria-labelledby="add-group-title"
+        (click)="$event.stopPropagation()"
+        class="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col">
+        <div class="px-6 py-4 border-b border-[var(--color-border-subtle)] flex justify-between items-center bg-[var(--color-bg-secondary)]">
+          <h2 id="add-group-title" class="text-base font-bold tracking-tight text-[var(--color-text-primary)]">Create New Expense Group</h2>
+          <button (click)="closeAddGroupModal()" aria-label="Close dialog" class="text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] cursor-pointer p-1 rounded-md">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+          </button>
+        </div>
+
+        <form (submit)="onAddGroupSubmit(); $event.preventDefault()" class="p-6 space-y-4">
+          @if (groupFormError()) {
+            <div class="p-3 bg-[var(--color-owe-subtle)] text-[var(--color-owe)] rounded-md text-xs border border-[var(--color-owe)]/25" role="alert">
+              {{ groupFormError() }}
+            </div>
+          }
+
+          <!-- Group Name -->
+          <div class="space-y-1">
+            <label for="group-name-input" class="text-[11px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider block">Group Name</label>
+            <input 
+              id="group-name-input"
+              type="text" 
+              [formField]="groupForm.name" 
+              class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] placeholder-[var(--color-text-tertiary)]" 
+              placeholder="e.g. Kyoto Trip 2026, Apartment 4B" />
+            @if (groupForm.name().dirty() && groupForm.name().errors().length) {
+              <span class="text-[10px] text-[var(--color-error)] block">{{ groupForm.name().errors()[0].message }}</span>
+            }
+          </div>
+
+          <!-- Description -->
+          <div class="space-y-1">
+            <label for="group-desc-input" class="text-[11px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider block">Description (Optional)</label>
+            <input 
+              id="group-desc-input"
+              type="text" 
+              [formField]="groupForm.description" 
+              class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] placeholder-[var(--color-text-tertiary)]" 
+              placeholder="e.g. Kyoto Trip 2026, Apartment 4B" />
+          </div>
+
+          <!-- Default Currency -->
+          <div class="space-y-1">
+            <label for="group-currency-select" class="text-[11px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider block">Default Currency</label>
+            <select 
+              id="group-currency-select"
+              [formField]="groupForm.currency" 
+              class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] text-[var(--color-text-primary)] cursor-pointer">
+              <option value="USD">USD ($) - US Dollar</option>
+              <option value="EUR">EUR (€) - Euro</option>
+              <option value="GBP">GBP (£) - British Pound</option>
+              <option value="JPY">JPY (¥) - Japanese Yen</option>
+              <option value="CAD">CAD (C$) - Canadian Dollar</option>
+              <option value="AUD">AUD (A$) - Australian Dollar</option>
+              <option value="CHF">CHF (CHF) - Swiss Franc</option>
+              <option value="CNY">CNY (元) - Chinese Yuan</option>
+              <option value="INR">INR (₹) - Indian Rupee</option>
+              <option value="MXN">MXN ($) - Mexican Peso</option>
+            </select>
+            <p class="text-[10px] text-[var(--color-text-tertiary)] mt-1 font-mono">Balances and settlements will be calculated in this base currency.</p>
+          </div>
+
+          <div class="pt-2 flex gap-3">
+            <button type="button" (click)="closeAddGroupModal()" class="flex-1 py-2 border border-[var(--color-border)] hover:bg-[var(--color-bg-secondary)] rounded-md text-xs font-semibold cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" [disabled]="groupForm().invalid()" class="flex-1 py-2 bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] rounded-md text-xs font-semibold shadow disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+              Create Group
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Add Member Dialog Modal -->
+  @if (showAddMemberModal()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" (click)="closeAddMemberModal()">
+      <div 
+        role="dialog" 
+        aria-modal="true" 
+        aria-labelledby="add-member-title"
+        (click)="$event.stopPropagation()"
+        class="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col">
+        <div class="px-6 py-4 border-b border-[var(--color-border-subtle)] flex justify-between items-center bg-[var(--color-bg-secondary)]">
+          <h2 id="add-member-title" class="text-base font-bold tracking-tight text-[var(--color-text-primary)]">Add Member to Group</h2>
+          <button (click)="closeAddMemberModal()" aria-label="Close dialog" class="text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] cursor-pointer p-1 rounded-md">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+          </button>
+        </div>
+
+        <form (submit)="onAddMemberSubmit(); $event.preventDefault()" class="p-6 space-y-4">
+          @if (memberFormError()) {
+            <div class="p-3 bg-[var(--color-owe-subtle)] text-[var(--color-owe)] rounded-md text-xs border border-[var(--color-owe)]/25" role="alert">
+              {{ memberFormError() }}
+            </div>
+          }
+
+          <!-- Member Name -->
+          <div class="space-y-1">
+            <label for="member-name-input" class="text-[11px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider block">Member Name</label>
+            <input 
+              id="member-name-input"
+              type="text" 
+              [formField]="memberForm.name" 
+              class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] placeholder-[var(--color-text-tertiary)]" 
+              placeholder="e.g. Sam Rivera, Dev Okafor" />
+            @if (memberForm.name().dirty() && memberForm.name().errors().length) {
+              <span class="text-[10px] text-[var(--color-error)] block">{{ memberForm.name().errors()[0].message }}</span>
+            }
+          </div>
+
+          <!-- Email -->
+          <div class="space-y-1">
+            <label for="member-email-input" class="text-[11px] font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider block">Email Address (Optional)</label>
+            <input 
+              id="member-email-input"
+              type="email" 
+              [formField]="memberForm.email" 
+              class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] placeholder-[var(--color-text-tertiary)]" 
+              placeholder="sam@example.com (leave blank for name-only member)" />
+            @if (memberForm.email().dirty() && memberForm.email().errors().length) {
+              <span class="text-[10px] text-[var(--color-error)] block">{{ memberForm.email().errors()[0].message }}</span>
+            }
+          </div>
+
+          <div class="pt-2 flex gap-3">
+            <button type="button" (click)="closeAddMemberModal()" class="flex-1 py-2 border border-[var(--color-border)] hover:bg-[var(--color-bg-secondary)] rounded-md text-xs font-semibold cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" [disabled]="memberForm().invalid()" class="flex-1 py-2 bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] rounded-md text-xs font-semibold shadow disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+              Add Member
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Log/Edit Expense Modal Dialog -->
+  @if (showExpenseModal()) {
+    <app-expense-entry 
+      [groupId]="activeGroup()!.id"
+      [expenseId]="editingExpenseId()"
+      (closeModal)="closeExpenseModal()">
+    </app-expense-entry>
+  }
+
+  <!-- Settle Up Modal Dialog -->
+  @if (showSettleModal()) {
+    <app-settle-up 
+      [groupId]="activeGroup()!.id"
+      (closeModal)="closeSettleModal()">
+    </app-settle-up>
+  }
+</div>

@@ -1,0 +1,51 @@
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+  <!-- Card 1: Total Spent -->
+  <div class="bg-[var(--color-surface)] border border-[var(--color-border-subtle)] p-4 rounded-lg shadow-sm flex flex-col justify-between min-h-[90px]">
+    <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Total Group Spent</span>
+    <span class="font-mono text-xl font-bold tracking-tight text-[var(--color-text-primary)] mt-2">
+      {{ metrics().totalSpent | currencyFormat: currency() }}
+    </span>
+  </div>
+
+  <!-- Card 2: Your Total Paid -->
+  <div class="bg-[var(--color-surface)] border border-[var(--color-border-subtle)] p-4 rounded-lg shadow-sm flex flex-col justify-between min-h-[90px]">
+    <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Your Total Paid</span>
+    <span class="font-mono text-xl font-bold tracking-tight text-[var(--color-text-primary)] mt-2">
+      {{ metrics().userPaid | currencyFormat: currency() }}
+    </span>
+  </div>
+
+  <!-- Card 3: Your Balance -->
+  <div 
+    [class.bg-[var(--color-owed-subtle)]]="metrics().userBalance > 0.005"
+    [class.border-[var(--color-owed)]]="metrics().userBalance > 0.005"
+    [class.bg-[var(--color-owe-subtle)]]="metrics().userBalance < -0.005"
+    [class.border-[var(--color-owe)]]="metrics().userBalance < -0.005"
+    [class.bg-[var(--color-surface)]]="metrics().userBalance >= -0.005 && metrics().userBalance <= 0.005"
+    class="border border-[var(--color-border-subtle)] p-4 rounded-lg shadow-sm flex flex-col justify-between min-h-[90px] transition-all duration-150">
+    <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Your Net Balance</span>
+    
+    <div class="mt-2 flex flex-col">
+      <span 
+        [class.text-[var(--color-owed)]]="metrics().userBalance > 0.005"
+        [class.text-[var(--color-owe)]]="metrics().userBalance < -0.005"
+        [class.text-[var(--color-text-primary)]]="metrics().userBalance >= -0.005 && metrics().userBalance <= 0.005"
+        class="font-mono text-xl font-bold tracking-tight">
+        {{ metrics().userBalance | currencyFormat: currency() }}
+      </span>
+      
+      <span class="text-[9px] font-mono mt-0.5" 
+        [class.text-[var(--color-owed)]]="metrics().userBalance > 0.005"
+        [class.text-[var(--color-owe)]]="metrics().userBalance < -0.005"
+        [class.text-[var(--color-text-tertiary)]]="metrics().userBalance >= -0.005 && metrics().userBalance <= 0.005">
+        @if (metrics().userBalance > 0.005) {
+          You are owed money
+        } @else if (metrics().userBalance < -0.005) {
+          You owe money
+        } @else {
+          All settled up
+        }
+      </span>
+    </div>
+  </div>
+</div>

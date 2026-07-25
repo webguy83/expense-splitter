@@ -1,0 +1,146 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto" (click)="onCancel()">
+  <div 
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="settle-modal-title"
+    (click)="$event.stopPropagation()"
+    class="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col my-8">
+    <!-- Modal Header -->
+    <div class="px-6 py-4 border-b border-[var(--color-border-subtle)] flex justify-between items-center bg-[var(--color-bg-secondary)] shrink-0">
+      <h2 id="settle-modal-title" class="text-base font-bold tracking-tight text-[var(--color-text-primary)]">Record Settlement Payment</h2>
+      <button (click)="onCancel()" aria-label="Close dialog" class="text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] cursor-pointer p-1 rounded-md">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Form Body -->
+    <div class="p-6 space-y-4 overflow-y-auto max-h-[75vh] flex-grow">
+      
+      <!-- Quick-Action Settle Suggestions -->
+      @if (suggestedDebts().length > 0) {
+        <div class="space-y-2">
+          <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Click to Quick Fill</span>
+          <div class="flex flex-wrap gap-2">
+            @for (debt of suggestedDebts(); track debt.fromId + '-' + debt.toId) {
+              <button 
+                type="button"
+                (click)="prefillFromDebt(debt)"
+                class="px-2.5 py-1.5 bg-[var(--color-bg-secondary)] border border-[var(--color-border)] hover:border-[var(--color-accent)] rounded-md text-[10px] text-left hover:bg-[var(--color-bg-tertiary)] cursor-pointer transition-all flex flex-col font-mono">
+                <span class="font-sans font-semibold text-[var(--color-text-primary)] truncate max-w-[150px]">{{ debt.fromName }} ➔ {{ debt.toName }}</span>
+                <span class="text-[var(--color-owe)] mt-0.5 font-bold">{{ debt.amount | currencyFormat: group()!.currency }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <form (submit)="onFormSubmit(); $event.preventDefault()" class="space-y-4 pt-2 border-t border-[var(--color-border-subtle)]">
+        
+        <!-- Payer Selection (From) -->
+        <div class="space-y-1">
+          <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Who paid? (Debtor)</label>
+          <select 
+            [formField]="settleForm.from" 
+            class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] text-[var(--color-text-primary)] cursor-pointer">
+            @for (mem of group()?.members; track mem.id) {
+              <option [value]="mem.id">{{ mem.name }}</option>
+            }
+          </select>
+          @if (settleForm.from().touched() && settleForm.from().errors().length) {
+            <span class="text-[10px] text-[var(--color-error)] block">{{ settleForm.from().errors()[0].message }}</span>
+          }
+        </div>
+
+        <!-- Arrow indicator -->
+        <div class="flex justify-center text-[var(--color-text-tertiary)]">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+        </div>
+
+        <!-- Recipient Selection (To) -->
+        <div class="space-y-1">
+          <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Who was paid? (Creditor)</label>
+          <select 
+            [formField]="settleForm.to" 
+            class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] text-[var(--color-text-primary)] cursor-pointer">
+            @for (mem of group()?.members; track mem.id) {
+              <option [value]="mem.id">{{ mem.name }}</option>
+            }
+          </select>
+          @if (settleForm.to().touched() && settleForm.to().errors().length) {
+            <span class="text-[10px] text-[var(--color-error)] block">{{ settleForm.to().errors()[0].message }}</span>
+          }
+        </div>
+
+        <!-- Amount & Currency Grid -->
+        <div class="grid grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Settle Amount</label>
+            <input 
+              type="number" 
+              step="any"
+              [formField]="settleForm.amount" 
+              class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] placeholder-[var(--color-text-tertiary)] font-mono" 
+              placeholder="0.00" />
+            @if (settleForm.amount().touched() && settleForm.amount().errors().length) {
+              <span class="text-[10px] text-[var(--color-error)] block">{{ settleForm.amount().errors()[0].message }}</span>
+            }
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Currency</label>
+            <select 
+              (change)="onCurrencyChange($any($event.target).value)"
+              [formField]="settleForm.currency" 
+              class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] text-[var(--color-text-primary)] cursor-pointer">
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="JPY">JPY (¥)</option>
+              <option value="CAD">CAD (C$)</option>
+              <option value="AUD">AUD (A$)</option>
+              <option value="CHF">CHF</option>
+              <option value="CNY">CNY (元)</option>
+              <option value="INR">INR (₹)</option>
+              <option value="MXN">MXN ($)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Date Selection -->
+        <div class="space-y-1">
+          <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Date Paid</label>
+          <input 
+            type="date" 
+            [formField]="settleForm.date" 
+            class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] text-[var(--color-text-primary)]" />
+          @if (settleForm.date().touched() && settleForm.date().errors().length) {
+            <span class="text-[10px] text-[var(--color-error)] block">{{ settleForm.date().errors()[0].message }}</span>
+          }
+        </div>
+
+        <!-- Multi-currency exchange rate info panel -->
+        @if (group() && formModel().currency !== group()!.currency) {
+          <div class="p-3 bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-lg text-xs font-mono text-center flex flex-col justify-center space-y-1">
+            <div class="text-[var(--color-text-secondary)]">
+              Rate: 1 {{ formModel().currency }} = {{ formModel().exchangeRate }} {{ group()!.currency }}
+            </div>
+            <div class="font-bold text-[var(--color-text-primary)]">
+              Value: {{ (formModel().amount * formModel().exchangeRate) | currency: group()!.currency }}
+            </div>
+          </div>
+        }
+
+        <!-- Actions Row -->
+        <div class="pt-4 border-t border-[var(--color-border-subtle)] flex gap-3 shrink-0">
+          <button type="button" (click)="onCancel()" class="flex-1 py-2 border border-[var(--color-border)] hover:bg-[var(--color-bg-secondary)] rounded-md text-xs font-semibold cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" [disabled]="settleForm().invalid()" class="flex-1 py-2 bg-[var(--color-success)] text-[var(--color-success-text)] hover:bg-[var(--color-success-hover)] rounded-md text-xs font-semibold shadow disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+            Record Payment
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

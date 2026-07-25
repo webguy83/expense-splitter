@@ -1,0 +1,292 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto" (click)="onCancel()">
+  <div 
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="expense-modal-title"
+    (click)="$event.stopPropagation()"
+    class="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col my-8">
+    <!-- Modal Header -->
+    <div class="px-6 py-4 border-b border-[var(--color-border-subtle)] flex justify-between items-center bg-[var(--color-bg-secondary)] shrink-0">
+      <h2 id="expense-modal-title" class="text-base font-bold tracking-tight text-[var(--color-text-primary)]">
+        {{ expenseId() ? 'Edit Expense Record' : 'Log New Shared Expense' }}
+      </h2>
+      <button (click)="onCancel()" aria-label="Close dialog" class="text-[var(--color-text-tertiary)] hover:text-[var(--color-text-primary)] cursor-pointer p-1 rounded-md">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- Form Container -->
+    <form (submit)="onFormSubmit(); $event.preventDefault()" class="p-6 space-y-4 overflow-y-auto max-h-[75vh] flex-grow">
+      
+      <!-- Description -->
+      <div class="space-y-1">
+        <label for="expense-desc-input" class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Description</label>
+        <input 
+          id="expense-desc-input"
+          type="text" 
+          [formField]="expenseForm.description" 
+          class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] placeholder-[var(--color-text-tertiary)]" 
+          placeholder="e.g. Kyoto ryokan, taxi to station, groceries" />
+        @if (expenseForm.description().dirty() && expenseForm.description().errors().length) {
+          <span class="text-[10px] text-[var(--color-error)] block">{{ expenseForm.description().errors()[0].message }}</span>
+        }
+      </div>
+
+      <!-- Amount & Currency Grid -->
+      <div class="grid grid-cols-2 gap-4">
+        <div class="space-y-1">
+          <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Amount</label>
+          <input 
+            type="number" 
+            step="any"
+            (input)="onAmountInput(+$any($event.target).value)"
+            [formField]="expenseForm.amount" 
+            class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] placeholder-[var(--color-text-tertiary)] font-mono" 
+            placeholder="0.00" />
+          @if (expenseForm.amount().dirty() && expenseForm.amount().errors().length) {
+            <span class="text-[10px] text-[var(--color-error)] block">{{ expenseForm.amount().errors()[0].message }}</span>
+          }
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Currency</label>
+          <select 
+            (change)="onCurrencyChange($any($event.target).value)"
+            [formField]="expenseForm.currency" 
+            class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] text-[var(--color-text-primary)] cursor-pointer">
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="JPY">JPY (¥)</option>
+            <option value="CAD">CAD (C$)</option>
+            <option value="AUD">AUD (A$)</option>
+            <option value="CHF">CHF</option>
+            <option value="CNY">CNY (元)</option>
+            <option value="INR">INR (₹)</option>
+            <option value="MXN">MXN ($)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Date & Category Grid -->
+      <div class="grid grid-cols-2 gap-4">
+        <div class="space-y-1">
+          <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Date</label>
+          <input 
+            type="date" 
+            [formField]="expenseForm.date" 
+            class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] text-[var(--color-text-primary)]" />
+          @if (expenseForm.date().touched() && expenseForm.date().errors().length) {
+            <span class="text-[10px] text-[var(--color-error)] block">{{ expenseForm.date().errors()[0].message }}</span>
+          }
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Category</label>
+          <select 
+            [formField]="expenseForm.category" 
+            class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] text-[var(--color-text-primary)] cursor-pointer">
+            @for (cat of categories; track cat) {
+              <option [value]="cat">{{ cat }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <!-- Who Paid -->
+      <div class="space-y-1">
+        <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Who Paid?</label>
+        <select 
+          [formField]="expenseForm.paidBy" 
+          class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] text-[var(--color-text-primary)] cursor-pointer">
+          @for (mem of group()?.members; track mem.id) {
+            <option [value]="mem.id">{{ mem.name }}</option>
+          }
+        </select>
+        @if (expenseForm.paidBy().touched() && expenseForm.paidBy().errors().length) {
+          <span class="text-[10px] text-[var(--color-error)] block">{{ expenseForm.paidBy().errors()[0].message }}</span>
+        }
+      </div>
+
+      <!-- Currency Exchange Rate Override Panel -->
+      @if (group() && formModel().currency !== group()!.currency) {
+        <div class="p-3 bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-lg space-y-2">
+          <div class="flex items-center justify-between text-xs font-mono">
+            <span class="text-[var(--color-text-secondary)]">Exchange Rate (To Base {{ group()!.currency }}):</span>
+            <span class="font-bold text-[var(--color-text-primary)]">
+              1 {{ formModel().currency }} = {{ formModel().exchangeRate }} {{ group()!.currency }}
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[9px] font-mono text-[var(--color-text-tertiary)] uppercase">Override Rate:</span>
+            <input 
+              type="number" 
+              step="any"
+              [value]="formModel().exchangeRate"
+              (input)="onRateOverrideChange(+$any($event.target).value); recalculateSplits()"
+              class="w-24 px-2 py-1 text-xs bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] font-mono" />
+            <span class="text-[9px] text-[var(--color-text-tertiary)] italic">
+              {{ (formModel().amount * formModel().exchangeRate) | currency }} {{ group()!.currency }}
+            </span>
+          </div>
+        </div>
+      }
+
+      <!-- Splits Panel -->
+      <div class="space-y-3 pt-2">
+        <div class="flex items-center justify-between">
+          <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Split Breakdown</label>
+          
+          <!-- Split Type Tab Switcher -->
+          <div class="flex bg-[var(--color-bg-secondary)] border border-[var(--color-border)] p-0.5 rounded-md text-[9px] font-mono font-bold select-none">
+            <button 
+              type="button" 
+              (click)="onSplitTypeChange('equal')" 
+              [class.bg-[var(--color-surface)]]="formModel().splitType === 'equal'"
+              [class.text-[var(--color-accent)]]="formModel().splitType === 'equal'"
+              class="px-2 py-0.5 rounded cursor-pointer transition-all outline-none">EQUAL</button>
+            <button 
+              type="button" 
+              (click)="onSplitTypeChange('exact')" 
+              [class.bg-[var(--color-surface)]]="formModel().splitType === 'exact'"
+              [class.text-[var(--color-accent)]]="formModel().splitType === 'exact'"
+              class="px-2 py-0.5 rounded cursor-pointer transition-all outline-none">EXACT</button>
+            <button 
+              type="button" 
+              (click)="onSplitTypeChange('percentage')" 
+              [class.bg-[var(--color-surface)]]="formModel().splitType === 'percentage'"
+              [class.text-[var(--color-accent)]]="formModel().splitType === 'percentage'"
+              class="px-2 py-0.5 rounded cursor-pointer transition-all outline-none">PERC %</button>
+            <button 
+              type="button" 
+              (click)="onSplitTypeChange('shares')" 
+              [class.bg-[var(--color-surface)]]="formModel().splitType === 'shares'"
+              [class.text-[var(--color-accent)]]="formModel().splitType === 'shares'"
+              class="px-2 py-0.5 rounded cursor-pointer transition-all outline-none">SHARES</button>
+          </div>
+        </div>
+
+        <!-- Splits Validation Errors -->
+        @if (expenseForm.splits().errors().length) {
+          <div class="text-[10px] text-[var(--color-error)] font-mono bg-[var(--color-owe-subtle)] border border-[var(--color-error)]/20 p-2 rounded-md">
+            {{ expenseForm.splits().errors()[0].message }}
+          </div>
+        }
+
+        <!-- Members Splits List -->
+        <div class="border border-[var(--color-border)] rounded-lg overflow-hidden divide-y divide-[var(--color-border-subtle)] bg-[var(--color-surface)]">
+          @for (split of formModel().splits; track split.memberId; let idx = $index) {
+            <div class="flex items-center justify-between p-3 text-xs" [class.opacity-50]="!split.selected">
+              
+              <div class="flex items-center gap-3 min-w-0">
+                <!-- Checkbox -->
+                <input 
+                  type="checkbox"
+                  [checked]="split.selected"
+                  (change)="toggleMemberSelection(idx)"
+                  class="w-4 h-4 rounded border-[var(--color-border)] text-[var(--color-accent)] focus:ring-[var(--color-focus)] bg-[var(--color-bg-primary)] cursor-pointer" />
+                
+                <!-- Member Initials Avatar -->
+                <div 
+                  class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white font-mono shrink-0 shadow-sm" 
+                  [style.backgroundColor]="split.avatarColor">
+                  {{ split.name.slice(0, 1).toUpperCase() }}
+                </div>
+                
+                <span class="font-medium truncate">{{ split.name }}</span>
+              </div>
+
+              <!-- Input values depending on splitType -->
+              <div class="flex items-center gap-3 shrink-0">
+                @if (split.selected) {
+                  @switch (formModel().splitType) {
+                    @case ('equal') {
+                      <!-- Display Only Computed Amount -->
+                      <span class="font-mono text-xs font-semibold text-[var(--color-text-primary)]">
+                        {{ split.amount | currencyFormat: formModel().currency }}
+                      </span>
+                    }
+
+                    @case ('exact') {
+                      <!-- Manual amount input -->
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-mono text-[var(--color-text-tertiary)] uppercase font-semibold">Amount:</span>
+                        <input 
+                          type="number"
+                          step="any"
+                          [value]="split.amount"
+                          (input)="onMemberExactChange(idx, +$any($event.target).value)"
+                          class="w-20 px-2 py-1 text-xs bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded text-right font-mono" />
+                      </div>
+                    }
+
+                    @case ('percentage') {
+                      <!-- Percentage input -->
+                      <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1">
+                          <input 
+                            type="number"
+                            min="0"
+                            max="100"
+                            [value]="split.percentage"
+                            (input)="onMemberPercentageChange(idx, +$any($event.target).value)"
+                            class="w-14 px-1.5 py-1 text-xs bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded text-right font-mono" />
+                          <span class="text-[10px] font-mono text-[var(--color-text-tertiary)] font-bold">%</span>
+                        </div>
+                        <span class="font-mono text-[11px] text-[var(--color-text-secondary)] w-16 text-right">
+                          {{ split.amount | currencyFormat: formModel().currency }}
+                        </span>
+                      </div>
+                    }
+
+                    @case ('shares') {
+                      <!-- Shares count input -->
+                      <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1">
+                          <input 
+                            type="number"
+                            min="1"
+                            [value]="split.shares"
+                            (input)="onMemberShareChange(idx, +$any($event.target).value)"
+                            class="w-12 px-1.5 py-1 text-xs bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded text-right font-mono" />
+                          <span class="text-[9px] font-mono text-[var(--color-text-tertiary)] uppercase">{{ split.shares === 1 ? 'share' : 'shares' }}</span>
+                        </div>
+                        <span class="font-mono text-[11px] text-[var(--color-text-secondary)] w-16 text-right font-semibold">
+                          {{ split.amount | currencyFormat: formModel().currency }}
+                        </span>
+                      </div>
+                    }
+                  }
+                } @else {
+                  <span class="text-[10px] text-[var(--color-text-tertiary)] font-mono">Excluded</span>
+                }
+              </div>
+
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div class="space-y-1">
+        <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Notes (Optional)</label>
+        <textarea 
+          rows="2"
+          [formField]="expenseForm.notes" 
+          class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] placeholder-[var(--color-text-tertiary)]" 
+          placeholder="Add details, RYOKAN hotel booking details, restaurant tip, etc."></textarea>
+      </div>
+
+      <!-- Actions Row -->
+      <div class="pt-4 border-t border-[var(--color-border-subtle)] flex gap-3 shrink-0">
+        <button type="button" (click)="onCancel()" class="flex-1 py-2 border border-[var(--color-border)] hover:bg-[var(--color-bg-secondary)] rounded-md text-xs font-semibold cursor-pointer">
+          Cancel
+        </button>
+        <button type="submit" [disabled]="expenseForm().invalid()" class="flex-1 py-2 bg-[var(--color-accent)] text-[var(--color-accent-text)] hover:bg-[var(--color-accent-hover)] rounded-md text-xs font-semibold shadow disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+          {{ expenseId() ? 'Save Changes' : 'Add Expense' }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

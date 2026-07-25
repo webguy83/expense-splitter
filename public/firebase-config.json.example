@@ -1,0 +1,8 @@
+{
+  "projectId": "YOUR-PROJECT-ID",
+  "appId": "YOUR-APP-ID",
+  "storageBucket": "YOUR-STORAGE-BUCKET",
+  "apiKey": "YOUR-API-KEY",
+  "authDomain": "YOUR-AUTH-DOMAIN",
+  "messagingSenderId": "YOUR-MESSAGING-SENDER-ID"
+}
