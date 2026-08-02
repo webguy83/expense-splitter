@@ -97,6 +97,19 @@ export class GroupService {
   constructor() {
     this.initFirestore();
     
+    // Auto-select first group when groups are loaded/updated if no group is active or current active ID is invalid
+    effect(() => {
+      const list = this.groups();
+      const activeId = this.activeGroupId();
+      if (list.length > 0) {
+        if (!activeId || !list.some(g => g.id === activeId)) {
+          this.activeGroupId.set(list[0].id);
+        }
+      } else if (activeId !== null) {
+        this.activeGroupId.set(null);
+      }
+    });
+    
     // Set up effect to react to authentication changes
     effect(() => {
       const user = this.authService.currentUser();

@@ -104,13 +104,7 @@ export class DashboardComponent {
   groupFormError = signal<string | null>(null);
   memberFormError = signal<string | null>(null);
 
-  constructor() {
-    // Make sure we select the first group if none is selected
-    const list = this.groups();
-    if (list.length > 0 && !this.activeGroupId()) {
-      this.groupService.activeGroupId.set(list[0].id);
-    }
-  }
+  constructor() {}
 
   selectGroup(id: string) {
     this.groupService.activeGroupId.set(id);
