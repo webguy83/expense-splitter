@@ -1,4 +1,4 @@
-import { Injectable, inject, signal, computed, effect } from '@angular/core';
+import { Injectable, inject, signal, computed, effect, linkedSignal } from '@angular/core';
 import { Group, Expense, Settlement, Member, MemberBalance, PairwiseDebt, Split } from '../models/group.model';
 import { AuthService } from './auth.service';
 import { CurrencyService } from './currency.service';
@@ -25,7 +25,18 @@ export class GroupService {
 
   // Writable signals
   groups = signal<Group[]>([]);
-  activeGroupId = signal<string | null>(null);
+  
+  // linkedSignal: Angular 19+ best practice for writeable derived state
+  activeGroupId = linkedSignal<Group[], string | null>({
+    source: this.groups,
+    computation: (groups, previous) => {
+      if (previous?.value && groups.some(g => g.id === previous.value)) {
+        return previous.value;
+      }
+      return groups.length > 0 ? groups[0].id : null;
+    }
+  });
+
   isLoading = signal<boolean>(true);
 
   // Computed signals
@@ -97,19 +108,22 @@ export class GroupService {
   constructor() {
     this.initFirestore();
     
-    // Auto-select first group when groups are loaded/updated if no group is active or current active ID is invalid
-    effect(() => {
-      const list = this.groups();
-      const activeId = this.activeGroupId();
-      if (list.length > 0) {
-        if (!activeId || !list.some(g => g.id === activeId)) {
-          this.activeGroupId.set(list[0].id);
+    // Synchronously load cached groups if present so template renders instantly at frame 0
+    if (typeof window !== 'undefined') {
+      const localData = localStorage.getItem('expense_splitter_groups');
+      if (localData) {
+        try {
+          const parsed = JSON.parse(localData);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            this.groups.set(parsed);
+            this.isLoading.set(false);
+          }
+        } catch (e) {
+          console.warn('Failed to parse cached groups synchronously', e);
         }
-      } else if (activeId !== null) {
-        this.activeGroupId.set(null);
       }
-    });
-    
+    }
+
     // Set up effect to react to authentication changes
     effect(() => {
       const user = this.authService.currentUser();
@@ -183,6 +197,10 @@ export class GroupService {
   }
 
   private async loadLocalData() {
+    if (this.groups().length > 0) {
+      this.isLoading.set(false);
+      return;
+    }
     this.isLoading.set(true);
     if (typeof window === 'undefined') {
       this.isLoading.set(false);
@@ -192,9 +210,12 @@ export class GroupService {
     const localData = localStorage.getItem('expense_splitter_groups');
     if (localData) {
       try {
-        this.groups.set(JSON.parse(localData));
-        this.isLoading.set(false);
-        return;
+        const parsed = JSON.parse(localData);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          this.groups.set(parsed);
+          this.isLoading.set(false);
+          return;
+        }
       } catch (e) {
         console.warn('Failed to parse local groups, reloading default data');
       }
