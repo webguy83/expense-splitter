@@ -337,7 +337,7 @@ export class AuthService {
     return colors[index];
   }
 
-  private formatAuthError(err: any, fallback: string): string {
+  private formatAuthError(err: any, fallback: string): string | null {
     const code = err?.code || '';
     switch (code) {
       case 'auth/popup-closed-by-user':
@@ -345,7 +345,7 @@ export class AuthService {
       case 'auth/popup-blocked':
         return 'The sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
       case 'auth/cancelled-popup-request':
-        return 'Sign-in operation was cancelled.';
+        return null; // Silent reset for duplicate/cancelled popup requests
       case 'auth/account-exists-with-different-credential':
         return 'An account already exists with this email address using a different sign-in provider.';
       case 'auth/unauthorized-domain':
