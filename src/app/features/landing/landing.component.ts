@@ -11,11 +11,11 @@ import {
 } from '@angular/forms/signals';
 import { AuthService } from '../../core/services/auth.service';
 import { ThemeToggleComponent } from '../../shared/components/theme-toggle/theme-toggle.component';
+import { LogoComponent } from '../../shared/components/logo/logo.component';
 
 @Component({
   selector: 'app-landing',
-  standalone: true,
-  imports: [CommonModule, FormField, ThemeToggleComponent],
+  imports: [CommonModule, FormField, ThemeToggleComponent, LogoComponent],
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.css'
 })

@@ -12,6 +12,7 @@ import { BalanceSheetComponent } from './components/balance-sheet/balance-sheet.
 import { ExpenseEntryComponent } from '../expense-entry/expense-entry.component';
 import { SettleUpComponent } from '../settle-up/settle-up.component';
 import { ThemeToggleComponent } from '../../shared/components/theme-toggle/theme-toggle.component';
+import { LogoComponent } from '../../shared/components/logo/logo.component';
 
 // Signals Forms Imports for modals inside dashboard
 import { form, FormField, submit, required, email } from '@angular/forms/signals';
@@ -28,7 +29,8 @@ import { form, FormField, submit, required, email } from '@angular/forms/signals
     BalanceSheetComponent,
     ExpenseEntryComponent,
     SettleUpComponent,
-    ThemeToggleComponent
+    ThemeToggleComponent,
+    LogoComponent
   ],
   host: {
     '(document:keydown)': 'handleGlobalKeyDown($event)'
