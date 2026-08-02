@@ -222,7 +222,7 @@ export class AuthService {
         });
         this.isLoading.set(false);
       } catch (err: any) {
-        this.authError.set(err.message || 'Failed to sign in with Google');
+        this.authError.set(this.formatAuthError(err, 'Failed to sign in with Google'));
         this.isLoading.set(false);
         throw err;
       }
@@ -258,7 +258,7 @@ export class AuthService {
         });
         this.isLoading.set(false);
       } catch (err: any) {
-        this.authError.set(err.message || 'Failed to sign in with GitHub');
+        this.authError.set(this.formatAuthError(err, 'Failed to sign in with GitHub'));
         this.isLoading.set(false);
         throw err;
       }
@@ -335,5 +335,33 @@ export class AuthService {
     }
     const index = Math.abs(hash % colors.length);
     return colors[index];
+  }
+
+  private formatAuthError(err: any, fallback: string): string {
+    const code = err?.code || '';
+    switch (code) {
+      case 'auth/popup-closed-by-user':
+        return 'The sign-in window was closed before completing authentication. Please try again.';
+      case 'auth/popup-blocked':
+        return 'The sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
+      case 'auth/cancelled-popup-request':
+        return 'Sign-in operation was cancelled.';
+      case 'auth/account-exists-with-different-credential':
+        return 'An account already exists with this email address using a different sign-in provider.';
+      case 'auth/unauthorized-domain':
+        return 'This domain is not authorized for OAuth sign-in in your Firebase Console.';
+      case 'auth/operation-not-allowed':
+        return 'This sign-in provider is not enabled in your Firebase Console.';
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password':
+      case 'auth/user-not-found':
+        return 'Invalid email or password. Please check your credentials.';
+      case 'auth/email-already-in-use':
+        return 'An account with this email address already exists.';
+      case 'auth/weak-password':
+        return 'Password should be at least 6 characters long.';
+      default:
+        return err?.message || fallback;
+    }
   }
 }

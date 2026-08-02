@@ -109,8 +109,8 @@ export class LandingComponent {
       this.isLoading.set(true);
       await this.authService.signInWithGoogle();
       this.router.navigate(['/dashboard']);
-    } catch (err: any) {
-      this.authError.set(err.message || 'Google sign-in failed');
+    } catch {
+      // authError signal is updated in AuthService
     } finally {
       this.isLoading.set(false);
     }
@@ -121,8 +121,8 @@ export class LandingComponent {
       this.isLoading.set(true);
       await this.authService.signInWithGithub();
       this.router.navigate(['/dashboard']);
-    } catch (err: any) {
-      this.authError.set(err.message || 'GitHub sign-in failed');
+    } catch {
+      // authError signal is updated in AuthService
     } finally {
       this.isLoading.set(false);
     }
