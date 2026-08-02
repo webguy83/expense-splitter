@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal, computed, effect } from '@angular/core';
+import { Component, inject, input, output, signal, computed, linkedSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { 
   form, 
@@ -35,14 +35,46 @@ export class SettleUpComponent {
     return this.groupService.activeGroupDebtsSimplified();
   });
 
-  // Forms model using Signals (avoid nulls!)
-  protected readonly formModel = signal({
-    from: '',
-    to: '',
-    amount: 0,
-    currency: 'USD',
-    exchangeRate: 1.0,
-    date: new Date().toISOString().split('T')[0]
+  // Forms model using linkedSignal for writeable derived state (Angular 19+ best practice)
+  protected readonly formModel = linkedSignal({
+    source: () => ({ g: this.group(), debts: this.suggestedDebts() }),
+    computation: ({ g, debts }) => {
+      if (!g) {
+        return {
+          from: '',
+          to: '',
+          amount: 0,
+          currency: 'USD',
+          exchangeRate: 1.0,
+          date: new Date().toISOString().split('T')[0]
+        };
+      }
+
+      const baseCurrency = g.currency;
+      if (debts.length > 0) {
+        const firstDebt = debts[0];
+        return {
+          from: firstDebt.fromId,
+          to: firstDebt.toId,
+          amount: parseFloat(firstDebt.amount.toFixed(2)),
+          currency: baseCurrency,
+          exchangeRate: 1.0,
+          date: new Date().toISOString().split('T')[0]
+        };
+      }
+
+      const fromMember = g.members.length >= 1 ? g.members[0].id : '';
+      const toMember = g.members.length >= 2 ? g.members[1].id : '';
+
+      return {
+        from: fromMember,
+        to: toMember,
+        amount: 0,
+        currency: baseCurrency,
+        exchangeRate: 1.0,
+        date: new Date().toISOString().split('T')[0]
+      };
+    }
   });
 
   // Create the Signal Form
@@ -54,39 +86,7 @@ export class SettleUpComponent {
     required(s.date, { message: 'Date is required' });
   });
 
-  constructor() {
-    // Effect to initialize options on load
-    effect(() => {
-      const g = this.group();
-      const debts = this.suggestedDebts();
-      if (!g) return;
-
-      const baseCurrency = g.currency;
-      
-      if (debts.length > 0) {
-        // Pre-fill with the first suggested debt
-        const firstDebt = debts[0];
-        this.formModel.set({
-          from: firstDebt.fromId,
-          to: firstDebt.toId,
-          amount: parseFloat(firstDebt.amount.toFixed(2)),
-          currency: baseCurrency,
-          exchangeRate: 1.0,
-          date: new Date().toISOString().split('T')[0]
-        });
-      } else if (g.members.length >= 2) {
-        // Fallback: prefill with first two members
-        this.formModel.set({
-          from: g.members[0].id,
-          to: g.members[1].id,
-          amount: 0,
-          currency: baseCurrency,
-          exchangeRate: 1.0,
-          date: new Date().toISOString().split('T')[0]
-        });
-      }
-    });
-  }
+  constructor() {}
 
   // Pre-fill form from a specific suggested debt card
   prefillFromDebt(debt: PairwiseDebt) {

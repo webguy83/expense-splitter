@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal, computed, effect } from '@angular/core';
+import { Component, inject, input, output, signal, computed, linkedSignal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { 
   form, 
@@ -50,19 +50,89 @@ export class ExpenseEntryComponent {
     'Entertainment', 'Shopping', 'Utilities', 'Groceries', 'Other'
   ];
 
-  // Forms model using Signals (avoid nulls!)
-  protected readonly formModel = signal({
-    description: '',
-    amount: 0,
-    currency: 'USD',
-    exchangeRate: 1.0,
-    exchangeRateOverride: false,
-    paidBy: '',
-    category: 'Food & Drink',
-    date: new Date().toISOString().split('T')[0],
-    splitType: 'equal' as SplitType,
-    notes: '',
-    splits: [] as FormSplit[]
+  // Forms model using linkedSignal for writeable derived state (Angular 19+ best practice)
+  protected readonly formModel = linkedSignal({
+    source: () => ({ g: this.group(), id: this.expenseId() }),
+    computation: ({ g, id }) => {
+      if (!g) {
+        return {
+          description: '',
+          amount: 0,
+          currency: 'USD',
+          exchangeRate: 1.0,
+          exchangeRateOverride: false,
+          paidBy: '',
+          category: 'Food & Drink',
+          date: new Date().toISOString().split('T')[0],
+          splitType: 'equal' as SplitType,
+          notes: '',
+          splits: [] as FormSplit[]
+        };
+      }
+
+      if (id) {
+        // Edit mode: Load existing expense
+        const exp = g.expenses.find(e => e.id === id);
+        if (exp) {
+          const splitsMap = new Map(exp.splits.map(s => [s.memberId, s]));
+          const formSplits = g.members.map(m => {
+            const expSplit = splitsMap.get(m.id);
+            return {
+              memberId: m.id,
+              name: m.name,
+              avatarColor: m.avatarColor,
+              amount: expSplit ? expSplit.amount : 0,
+              shares: expSplit?.shares !== undefined ? expSplit.shares : 1,
+              percentage: expSplit?.percentage !== undefined ? expSplit.percentage : 0,
+              selected: expSplit !== undefined
+            };
+          });
+
+          return {
+            description: exp.description,
+            amount: exp.amount,
+            currency: exp.currency,
+            exchangeRate: exp.exchangeRate,
+            exchangeRateOverride: false,
+            paidBy: exp.paidBy,
+            category: exp.category,
+            date: exp.date.split('T')[0],
+            splitType: exp.splitType,
+            notes: exp.notes || '',
+            splits: formSplits
+          };
+        }
+      }
+
+      // Create mode defaults
+      const defaultCurrency = g.currency;
+      const initialPayer = g.members.length > 0 ? g.members[0].id : '';
+      const initialRate = this.currencyService.getRate(defaultCurrency, g.currency);
+
+      const formSplits = g.members.map(m => ({
+        memberId: m.id,
+        name: m.name,
+        avatarColor: m.avatarColor,
+        amount: 0,
+        shares: 1,
+        percentage: 0,
+        selected: true
+      }));
+
+      return {
+        description: '',
+        amount: 0,
+        currency: defaultCurrency,
+        exchangeRate: initialRate,
+        exchangeRateOverride: false,
+        paidBy: initialPayer,
+        category: 'Food & Drink',
+        date: new Date().toISOString().split('T')[0],
+        splitType: 'equal' as SplitType,
+        notes: '',
+        splits: formSplits
+      };
+    }
   });
 
   // Create the Signal Form
@@ -105,83 +175,10 @@ export class ExpenseEntryComponent {
   });
 
   constructor() {
-    // Effect to initialize the form data once inputs are bound or when editing an expense
-    effect(() => {
-      const g = this.group();
-      const id = this.expenseId();
-      if (!g) return;
-
-      if (id) {
-        // Edit mode: Load existing expense
-        const exp = g.expenses.find(e => e.id === id);
-        if (exp) {
-          const splitsMap = new Map(exp.splits.map(s => [s.memberId, s]));
-          
-          const formSplits = g.members.map(m => {
-            const expSplit = splitsMap.get(m.id);
-            return {
-              memberId: m.id,
-              name: m.name,
-              avatarColor: m.avatarColor,
-              amount: expSplit ? expSplit.amount : 0,
-              shares: expSplit?.shares !== undefined ? expSplit.shares : 1,
-              percentage: expSplit?.percentage !== undefined ? expSplit.percentage : 0,
-              selected: expSplit !== undefined
-            };
-          });
-
-          this.formModel.set({
-            description: exp.description,
-            amount: exp.amount,
-            currency: exp.currency,
-            exchangeRate: exp.exchangeRate,
-            exchangeRateOverride: false, // Default to false unless they change it
-            paidBy: exp.paidBy,
-            category: exp.category,
-            date: exp.date.split('T')[0],
-            splitType: exp.splitType,
-            notes: exp.notes || '',
-            splits: formSplits
-          });
-        }
-      } else {
-        // Create mode: Set defaults
-        const defaultCurrency = g.currency;
-        const initialPayer = g.members.length > 0 ? g.members[0].id : '';
-
-        const formSplits = g.members.map(m => ({
-          memberId: m.id,
-          name: m.name,
-          avatarColor: m.avatarColor,
-          amount: 0,
-          shares: 1,
-          percentage: 0,
-          selected: true // Select all by default
-        }));
-
-        this.formModel.set({
-          description: '',
-          amount: 0,
-          currency: defaultCurrency,
-          exchangeRate: 1.0,
-          exchangeRateOverride: false,
-          paidBy: initialPayer,
-          category: 'Food & Drink',
-          date: new Date().toISOString().split('T')[0],
-          splitType: 'equal',
-          notes: '',
-          splits: formSplits
-        });
-
-        // Fetch live base currency rate
-        this.updateExchangeRate(defaultCurrency);
-      }
-
-      // Initial focus: Focus the Description input element automatically
-      setTimeout(() => {
-        document.getElementById('expense-desc-input')?.focus();
-      }, 50);
-    });
+    // Initial focus: Focus the Description input element automatically
+    setTimeout(() => {
+      document.getElementById('expense-desc-input')?.focus();
+    }, 50);
   }
 
   // --- Dynamic Recalculations ---
