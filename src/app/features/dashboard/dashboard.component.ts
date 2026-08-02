@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, HostListener, ElementRef } from '@angular/core';
+import { Component, inject, signal, computed, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { GroupService } from '../../core/services/group.service';
@@ -18,7 +18,6 @@ import { form, FormField, submit, required, email } from '@angular/forms/signals
 
 @Component({
   selector: 'app-dashboard',
-  standalone: true,
   imports: [
     CommonModule, 
     FormField,
@@ -31,6 +30,9 @@ import { form, FormField, submit, required, email } from '@angular/forms/signals
     SettleUpComponent,
     ThemeToggleComponent
   ],
+  host: {
+    '(document:keydown)': 'handleGlobalKeyDown($event)'
+  },
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })
@@ -117,7 +119,6 @@ export class DashboardComponent {
   }
 
   // --- Keyboard Shortcuts & Focus Trap ---
-  @HostListener('document:keydown', ['$event'])
   handleGlobalKeyDown(event: KeyboardEvent) {
     const isModalOpen = this.showAddGroupModal() || this.showAddMemberModal() || this.showExpenseModal() || this.showSettleModal();
 
