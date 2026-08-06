@@ -127,7 +127,7 @@ export class GroupService {
     // Set up effect to react to authentication changes
     effect(() => {
       const user = this.authService.currentUser();
-      const fbActive = this.authService.isFirebaseActive();
+      const isFbUser = this.authService.isFirebaseAuthUser();
       
       // Clean up previous subscription if any
       if (this.unsubscribeFirestore) {
@@ -135,7 +135,7 @@ export class GroupService {
         this.unsubscribeFirestore = null;
       }
 
-      if (fbActive && user) {
+      if (isFbUser && user) {
         // Grab the Firestore instance dynamically once Firebase is initialized
         if (!this.firestore) {
           try {
@@ -160,11 +160,12 @@ export class GroupService {
                 list.push(doc.data() as Group);
               });
               this.groups.set(list);
+              this.saveLocalState(list);
               this.isLoading.set(false);
             },
             (error) => {
-              console.error('Firestore subscription error', error);
-              this.isLoading.set(false);
+              console.warn('Firestore subscription unavailable or error, falling back to local data', error);
+              this.loadLocalData();
             }
           );
         } else {
@@ -258,10 +259,13 @@ export class GroupService {
     }
     this.groups.set(updatedGroups);
 
-    // Save to backend
+    // Always cache local state for instant load and guest mode persistence
+    this.saveLocalState(updatedGroups);
+
+    // Save to backend if authenticated with Firebase
     const user = this.authService.currentUser();
-    const isRealUser = user && user.id !== 'guest_user';
-    if (this.authService.isFirebaseActive() && this.firestore && isRealUser) {
+    const isRealFbUser = this.authService.isFirebaseAuthUser() && user && user.id !== 'guest_user';
+    if (isRealFbUser && this.firestore) {
       try {
         // Extract memberIds array for query search indexing
         const memberIds = group.members.map(m => m.id);
@@ -274,8 +278,6 @@ export class GroupService {
         console.error('Failed to save group to Firestore', error);
         throw error;
       }
-    } else {
-      this.saveLocalState(updatedGroups);
     }
   }
 
@@ -389,10 +391,13 @@ export class GroupService {
       this.activeGroupId.set(updatedGroups.length > 0 ? updatedGroups[0].id : null);
     }
 
-    // Delete from backend
+    // Always cache local state
+    this.saveLocalState(updatedGroups);
+
+    // Delete from backend if real Firebase user
     const user = this.authService.currentUser();
-    const isRealUser = user && user.id !== 'guest_user';
-    if (this.authService.isFirebaseActive() && this.firestore && isRealUser) {
+    const isRealFbUser = this.authService.isFirebaseAuthUser() && user && user.id !== 'guest_user';
+    if (isRealFbUser && this.firestore) {
       try {
         const docRef = doc(this.firestore, 'groups', groupId);
         await deleteDoc(docRef);
@@ -400,8 +405,6 @@ export class GroupService {
         console.error('Failed to delete group in Firestore', error);
         throw error;
       }
-    } else {
-      this.saveLocalState(updatedGroups);
     }
   }
 

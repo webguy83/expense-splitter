@@ -30,6 +30,14 @@ export class AuthService {
 
   private firebaseAuth: Auth | null = null;
 
+  /**
+   * Returns true if there is an active Firebase Auth session (real Firebase user).
+   * Returns false for guest users or local simulation mode.
+   */
+  isFirebaseAuthUser(): boolean {
+    return this.isFirebaseActive() && !!this.firebaseAuth?.currentUser;
+  }
+
   constructor() {
     this.initAuth();
   }
