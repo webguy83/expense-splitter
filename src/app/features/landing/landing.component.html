@@ -8,10 +8,10 @@
       <app-theme-toggle></app-theme-toggle>
       
       @if (isAuthenticated()) {
-        <a href="/dashboard" class="px-4 py-1.5 rounded-md text-xs font-semibold bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] transition-all duration-150 shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus)]">Dashboard</a>
+        <a href="/dashboard" class="px-4 py-1.5 rounded-md text-xs font-semibold bg-[var(--color-accent)] text-[var(--color-accent-text)] hover:bg-[var(--color-accent-hover)] transition-all duration-150 shadow-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-focus)]">Dashboard</a>
       } @else {
         <button (click)="openAuthModal(false)" class="text-xs font-semibold hover:text-[var(--color-text-primary)] text-[var(--color-text-secondary)] transition-colors duration-150 cursor-pointer">Sign In</button>
-        <button (click)="openAuthModal(true)" class="px-4 py-1.5 rounded-md text-xs font-semibold bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] transition-all duration-150 shadow-sm cursor-pointer">Sign Up</button>
+        <button (click)="openAuthModal(true)" class="px-4 py-1.5 rounded-md text-xs font-semibold bg-[var(--color-accent)] text-[var(--color-accent-text)] hover:bg-[var(--color-accent-hover)] transition-all duration-150 shadow-sm cursor-pointer">Sign Up</button>
       }
     </div>
   </header>
@@ -49,7 +49,7 @@
         <div class="text-[var(--color-accent)] bg-[var(--color-accent-subtle)] w-fit p-2 rounded-md">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01 M18 12h.01"/></svg>
         </div>
-        <h3 class="text-base font-semibold">Multi-Currency & API Rates</h3>
+        <h2 class="text-base font-semibold">Multi-Currency & API Rates</h2>
         <p class="text-xs text-[var(--color-text-secondary)] leading-relaxed">
           Log expenses in any currency. Balances are calculated in the group's default currency using live cached conversion rates. Override exchange rates manually when needed.
         </p>
@@ -59,7 +59,7 @@
         <div class="text-[var(--color-success)] bg-[var(--color-owed-subtle)] w-fit p-2 rounded-md">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v5h5"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>
         </div>
-        <h3 class="text-base font-semibold">Advanced Splits</h3>
+        <h2 class="text-base font-semibold">Advanced Splits</h2>
         <p class="text-xs text-[var(--color-text-secondary)] leading-relaxed">
           Split costs equally, specify exact amount shares, or allocate by percentages or weighted parts. The rounding logic ensures all cent allocations sum perfectly.
         </p>
@@ -69,7 +69,7 @@
         <div class="text-[#8B5CF6] bg-[#8B5CF6]/10 w-fit p-2 rounded-md">
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
         </div>
-        <h3 class="text-base font-semibold">Simplified Debt Settlements</h3>
+        <h2 class="text-base font-semibold">Simplified Debt Settlements</h2>
         <p class="text-xs text-[var(--color-text-secondary)] leading-relaxed">
           Our algorithm resolves cross-owing debts inside a group. It greedily matches members to calculate the minimum number of transactions needed to completely settle all balances.
         </p>
