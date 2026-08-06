@@ -20,7 +20,7 @@
       
       <!-- Description -->
       <div class="space-y-1">
-        <label for="expense-desc-input" class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Description</label>
+        <label for="expense-desc-input" class="text-xs font-semibold text-[var(--color-text-secondary)]">Description</label>
         <input 
           id="expense-desc-input"
           type="text" 
@@ -28,14 +28,14 @@
           class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] placeholder-[var(--color-text-tertiary)]" 
           placeholder="e.g. Kyoto ryokan, taxi to station, groceries" />
         @if (expenseForm.description().dirty() && expenseForm.description().errors().length) {
-          <span class="text-[10px] text-[var(--color-error)] block">{{ expenseForm.description().errors()[0].message }}</span>
+          <span class="text-xs text-[var(--color-error)] block">{{ expenseForm.description().errors()[0].message }}</span>
         }
       </div>
 
       <!-- Amount & Currency Grid -->
       <div class="grid grid-cols-2 gap-4">
         <div class="space-y-1">
-          <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Amount</label>
+          <label class="text-xs font-semibold text-[var(--color-text-secondary)]">Amount</label>
           <input 
             type="number" 
             step="any"
@@ -44,12 +44,12 @@
             class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] placeholder-[var(--color-text-tertiary)] font-mono" 
             placeholder="0.00" />
           @if (expenseForm.amount().dirty() && expenseForm.amount().errors().length) {
-            <span class="text-[10px] text-[var(--color-error)] block">{{ expenseForm.amount().errors()[0].message }}</span>
+            <span class="text-xs text-[var(--color-error)] block">{{ expenseForm.amount().errors()[0].message }}</span>
           }
         </div>
 
         <div class="space-y-1">
-          <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Currency</label>
+          <label class="text-xs font-semibold text-[var(--color-text-secondary)]">Currency</label>
           <select 
             (change)="onCurrencyChange($any($event.target).value)"
             [formField]="expenseForm.currency" 
@@ -71,18 +71,18 @@
       <!-- Date & Category Grid -->
       <div class="grid grid-cols-2 gap-4">
         <div class="space-y-1">
-          <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Date</label>
+          <label class="text-xs font-semibold text-[var(--color-text-secondary)]">Date</label>
           <input 
             type="date" 
             [formField]="expenseForm.date" 
             class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] text-[var(--color-text-primary)]" />
           @if (expenseForm.date().touched() && expenseForm.date().errors().length) {
-            <span class="text-[10px] text-[var(--color-error)] block">{{ expenseForm.date().errors()[0].message }}</span>
+            <span class="text-xs text-[var(--color-error)] block">{{ expenseForm.date().errors()[0].message }}</span>
           }
         </div>
 
         <div class="space-y-1">
-          <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Category</label>
+          <label class="text-xs font-semibold text-[var(--color-text-secondary)]">Category</label>
           <select 
             [formField]="expenseForm.category" 
             class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] text-[var(--color-text-primary)] cursor-pointer">
@@ -95,7 +95,7 @@
 
       <!-- Who Paid -->
       <div class="space-y-1">
-        <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Who Paid?</label>
+        <label class="text-xs font-semibold text-[var(--color-text-secondary)]">Who Paid?</label>
         <select 
           [formField]="expenseForm.paidBy" 
           class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] text-[var(--color-text-primary)] cursor-pointer">
@@ -104,7 +104,7 @@
           }
         </select>
         @if (expenseForm.paidBy().touched() && expenseForm.paidBy().errors().length) {
-          <span class="text-[10px] text-[var(--color-error)] block">{{ expenseForm.paidBy().errors()[0].message }}</span>
+          <span class="text-xs text-[var(--color-error)] block">{{ expenseForm.paidBy().errors()[0].message }}</span>
         }
       </div>
 
@@ -118,14 +118,14 @@
             </span>
           </div>
           <div class="flex items-center gap-2">
-            <span class="text-[9px] font-mono text-[var(--color-text-tertiary)] uppercase">Override Rate:</span>
+            <span class="text-xs font-medium text-[var(--color-text-secondary)]">Override Rate:</span>
             <input 
               type="number" 
               step="any"
               [value]="formModel().exchangeRate"
               (input)="onRateOverrideChange(+$any($event.target).value); recalculateSplits()"
               class="w-24 px-2 py-1 text-xs bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] font-mono" />
-            <span class="text-[9px] text-[var(--color-text-tertiary)] italic">
+            <span class="text-xs text-[var(--color-text-tertiary)] italic">
               {{ (formModel().amount * formModel().exchangeRate) | currency }} {{ group()!.currency }}
             </span>
           </div>
@@ -135,40 +135,44 @@
       <!-- Splits Panel -->
       <div class="space-y-3 pt-2">
         <div class="flex items-center justify-between">
-          <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Split Breakdown</label>
+          <label class="text-xs font-semibold text-[var(--color-text-secondary)]">Split Breakdown</label>
           
           <!-- Split Type Tab Switcher -->
-          <div class="flex bg-[var(--color-bg-secondary)] border border-[var(--color-border)] p-0.5 rounded-md text-[9px] font-mono font-bold select-none">
+          <div class="flex bg-[var(--color-bg-secondary)] border border-[var(--color-border)] p-0.5 rounded-md text-xs font-medium select-none">
             <button 
               type="button" 
               (click)="onSplitTypeChange('equal')" 
               [class.bg-[var(--color-surface)]]="formModel().splitType === 'equal'"
               [class.text-[var(--color-accent)]]="formModel().splitType === 'equal'"
-              class="px-2 py-0.5 rounded cursor-pointer transition-all outline-none">EQUAL</button>
+              [class.font-semibold]="formModel().splitType === 'equal'"
+              class="px-2.5 py-1 rounded cursor-pointer transition-all outline-none">Equal</button>
             <button 
               type="button" 
               (click)="onSplitTypeChange('exact')" 
               [class.bg-[var(--color-surface)]]="formModel().splitType === 'exact'"
               [class.text-[var(--color-accent)]]="formModel().splitType === 'exact'"
-              class="px-2 py-0.5 rounded cursor-pointer transition-all outline-none">EXACT</button>
+              [class.font-semibold]="formModel().splitType === 'exact'"
+              class="px-2.5 py-1 rounded cursor-pointer transition-all outline-none">Exact</button>
             <button 
               type="button" 
               (click)="onSplitTypeChange('percentage')" 
               [class.bg-[var(--color-surface)]]="formModel().splitType === 'percentage'"
               [class.text-[var(--color-accent)]]="formModel().splitType === 'percentage'"
-              class="px-2 py-0.5 rounded cursor-pointer transition-all outline-none">PERC %</button>
+              [class.font-semibold]="formModel().splitType === 'percentage'"
+              class="px-2.5 py-1 rounded cursor-pointer transition-all outline-none">Percentage</button>
             <button 
               type="button" 
               (click)="onSplitTypeChange('shares')" 
               [class.bg-[var(--color-surface)]]="formModel().splitType === 'shares'"
               [class.text-[var(--color-accent)]]="formModel().splitType === 'shares'"
-              class="px-2 py-0.5 rounded cursor-pointer transition-all outline-none">SHARES</button>
+              [class.font-semibold]="formModel().splitType === 'shares'"
+              class="px-2.5 py-1 rounded cursor-pointer transition-all outline-none">Shares</button>
           </div>
         </div>
 
         <!-- Splits Validation Errors -->
         @if (expenseForm.splits().errors().length) {
-          <div class="text-[10px] text-[var(--color-error)] font-mono bg-[var(--color-owe-subtle)] border border-[var(--color-error)]/20 p-2 rounded-md">
+          <div class="text-xs text-[var(--color-error)] font-sans bg-[var(--color-owe-subtle)] border border-[var(--color-error)]/20 p-2.5 rounded-md">
             {{ expenseForm.splits().errors()[0].message }}
           </div>
         }
@@ -188,12 +192,12 @@
                 
                 <!-- Member Initials Avatar -->
                 <div 
-                  class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold text-white font-mono shrink-0 shadow-sm" 
+                  class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white font-mono shrink-0 shadow-sm" 
                   [style.backgroundColor]="split.avatarColor">
                   {{ split.name.slice(0, 1).toUpperCase() }}
                 </div>
                 
-                <span class="font-medium truncate">{{ split.name }}</span>
+                <span class="font-medium truncate text-sm text-[var(--color-text-primary)]">{{ split.name }}</span>
               </div>
 
               <!-- Input values depending on splitType -->
@@ -210,7 +214,7 @@
                     @case ('exact') {
                       <!-- Manual amount input -->
                       <div class="flex items-center gap-1.5">
-                        <span class="text-[10px] font-mono text-[var(--color-text-tertiary)] uppercase font-semibold">Amount:</span>
+                        <span class="text-xs font-medium text-[var(--color-text-secondary)]">Amount:</span>
                         <input 
                           type="number"
                           step="any"
@@ -231,9 +235,9 @@
                             [value]="split.percentage"
                             (input)="onMemberPercentageChange(idx, +$any($event.target).value)"
                             class="w-14 px-1.5 py-1 text-xs bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded text-right font-mono" />
-                          <span class="text-[10px] font-mono text-[var(--color-text-tertiary)] font-bold">%</span>
+                          <span class="text-xs text-[var(--color-text-secondary)] font-semibold">%</span>
                         </div>
-                        <span class="font-mono text-[11px] text-[var(--color-text-secondary)] w-16 text-right">
+                        <span class="font-mono text-xs text-[var(--color-text-secondary)] w-16 text-right">
                           {{ split.amount | currencyFormat: formModel().currency }}
                         </span>
                       </div>
@@ -249,16 +253,16 @@
                             [value]="split.shares"
                             (input)="onMemberShareChange(idx, +$any($event.target).value)"
                             class="w-12 px-1.5 py-1 text-xs bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded text-right font-mono" />
-                          <span class="text-[9px] font-mono text-[var(--color-text-tertiary)] uppercase">{{ split.shares === 1 ? 'share' : 'shares' }}</span>
+                          <span class="text-xs text-[var(--color-text-secondary)]">{{ split.shares === 1 ? 'share' : 'shares' }}</span>
                         </div>
-                        <span class="font-mono text-[11px] text-[var(--color-text-secondary)] w-16 text-right font-semibold">
+                        <span class="font-mono text-xs text-[var(--color-text-secondary)] w-16 text-right font-semibold">
                           {{ split.amount | currencyFormat: formModel().currency }}
                         </span>
                       </div>
                     }
                   }
                 } @else {
-                  <span class="text-[10px] text-[var(--color-text-tertiary)] font-mono">Excluded</span>
+                  <span class="text-xs text-[var(--color-text-tertiary)] font-sans">Excluded</span>
                 }
               </div>
 
@@ -269,20 +273,20 @@
 
       <!-- Notes -->
       <div class="space-y-1">
-        <label class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Notes (Optional)</label>
+        <label class="text-xs font-semibold text-[var(--color-text-secondary)]">Notes (Optional)</label>
         <textarea 
           rows="2"
           [formField]="expenseForm.notes" 
           class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] placeholder-[var(--color-text-tertiary)]" 
-          placeholder="Add details, RYOKAN hotel booking details, restaurant tip, etc."></textarea>
+          placeholder="Add details, hotel booking details, restaurant tip, etc."></textarea>
       </div>
 
       <!-- Actions Row -->
       <div class="pt-4 border-t border-[var(--color-border-subtle)] flex gap-3 shrink-0">
-        <button type="button" (click)="onCancel()" class="flex-1 py-2 border border-[var(--color-border)] hover:bg-[var(--color-bg-secondary)] rounded-md text-xs font-semibold cursor-pointer">
+        <button type="button" (click)="onCancel()" class="flex-1 py-2.5 border border-[var(--color-border)] hover:bg-[var(--color-bg-secondary)] rounded-md text-xs font-semibold cursor-pointer">
           Cancel
         </button>
-        <button type="submit" [disabled]="expenseForm().invalid()" class="flex-1 py-2 bg-[var(--color-accent)] text-[var(--color-accent-text)] hover:bg-[var(--color-accent-hover)] rounded-md text-xs font-semibold shadow disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+        <button type="submit" [disabled]="expenseForm().invalid()" class="flex-1 py-2.5 bg-[var(--color-accent)] text-[var(--color-accent-text)] hover:bg-[var(--color-accent-hover)] rounded-md text-xs font-semibold shadow disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
           {{ expenseId() ? 'Save Changes' : 'Add Expense' }}
         </button>
       </div>

@@ -1,13 +1,13 @@
 <div class="space-y-4">
   <!-- Filters Bar -->
-  <div class="flex flex-wrap gap-2 pb-3 border-b border-[var(--color-border-subtle)]">
+  <div class="flex flex-wrap gap-3 pb-3 border-b border-[var(--color-border-subtle)]">
     <!-- Category Filter -->
-    <div class="flex items-center gap-1.5">
-      <span class="text-[10px] font-mono text-[var(--color-text-tertiary)] uppercase font-semibold">Category:</span>
+    <div class="flex items-center gap-2">
+      <span class="text-xs font-semibold text-[var(--color-text-secondary)] font-sans">Category:</span>
       <select 
         aria-label="Filter by category"
         (change)="setCategoryFilter($any($event.target).value)" 
-        class="text-[11px] bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] cursor-pointer text-[var(--color-text-primary)]">
+        class="text-xs font-medium bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-md px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] cursor-pointer text-[var(--color-text-primary)]">
         <option value="all">All Categories</option>
         @for (cat of groupCategories(); track cat) {
           <option [value]="cat">{{ cat }}</option>
@@ -16,12 +16,12 @@
     </div>
 
     <!-- Member Filter -->
-    <div class="flex items-center gap-1.5 ml-0 sm:ml-4">
-      <span class="text-[10px] font-mono text-[var(--color-text-tertiary)] uppercase font-semibold">Member:</span>
+    <div class="flex items-center gap-2 ml-0 sm:ml-4">
+      <span class="text-xs font-semibold text-[var(--color-text-secondary)] font-sans">Member:</span>
       <select 
         aria-label="Filter by member"
         (change)="setMemberFilter($any($event.target).value)" 
-        class="text-[11px] bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] cursor-pointer text-[var(--color-text-primary)]">
+        class="text-xs font-medium bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-md px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] cursor-pointer text-[var(--color-text-primary)]">
         <option value="all">Everyone</option>
         @for (mem of group().members; track mem.id) {
           <option [value]="mem.id">{{ mem.name }}</option>
@@ -32,7 +32,7 @@
 
   <!-- Timeline List -->
   @if (timelineItems().length === 0) {
-    <div class="py-12 text-center text-xs text-[var(--color-text-tertiary)] font-mono">
+    <div class="py-12 text-center text-xs text-[var(--color-text-secondary)] font-sans">
       No items match the filters.
     </div>
   } @else {
@@ -42,7 +42,7 @@
           type="button"
           (click)="selectItem(item)"
           [class.bg-[var(--color-bg-tertiary)]]="selectedExpenseId() === item.id || selectedSettlementId() === item.id"
-          class="w-full text-left py-3 px-2 -mx-2 rounded-md hover:bg-[var(--color-bg-tertiary)] flex items-center justify-between gap-4 transition-all duration-150 cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-focus)] group">
+          class="w-full text-left py-3 px-2.5 -mx-2.5 rounded-md hover:bg-[var(--color-bg-tertiary)] flex items-center justify-between gap-4 transition-all duration-150 cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-focus)] group">
           
           <div class="flex items-center gap-3 min-w-0">
             <!-- Icon indicator based on transaction type -->
@@ -87,19 +87,19 @@
             }
 
             <div class="min-w-0 flex flex-col gap-0.5">
-              <span class="text-xs font-semibold truncate text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)] transition-colors">
+              <span class="text-sm font-semibold truncate text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)] transition-colors">
                 {{ item.title }}
               </span>
               
-              <div class="flex items-center gap-1.5 text-[10px] text-[var(--color-text-tertiary)] font-mono">
-                <span class="font-sans" [attr.title]="item.date | date: 'medium'">
+              <div class="flex items-center gap-1.5 text-xs text-[var(--color-text-secondary)]">
+                <span [attr.title]="item.date | date: 'medium'">
                   {{ item.date | relativeTime }}
                 </span>
                 <span>•</span>
                 <span>Paid by {{ item.payerName }}</span>
                 @if (item.type === 'expense') {
                   <span>•</span>
-                  <span class="bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)] px-1 rounded-sm text-[9px] uppercase">
+                  <span class="bg-[var(--color-bg-secondary)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] px-1.5 py-0.5 rounded text-[11px] font-medium capitalize">
                     {{ item.splitType }}
                   </span>
                 }
@@ -109,7 +109,7 @@
 
           <!-- Currency Amount displays in monospace -->
           <div class="text-right shrink-0">
-            <span class="font-mono text-xs font-semibold" 
+            <span class="font-mono text-sm font-semibold" 
               [class.text-[var(--color-text-primary)]]="item.type === 'expense'"
               [class.text-[var(--color-success)]]="item.type === 'settlement'">
               {{ item.amount | currencyFormat: item.currency }}
