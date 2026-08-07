@@ -33,7 +33,7 @@ test.describe('Expense Splitter E2E smoke test', () => {
     await page.getByPlaceholder(/Roommates utility splits/i).fill('Testing travel splits');
     
     // Select default currency
-    await page.getByRole('combobox').first().selectOption('JPY');
+    await page.locator('#group-currency-select').selectOption('JPY');
 
     // Submit group creation
     await page.getByRole('button', { name: 'Create Group', exact: true }).click();

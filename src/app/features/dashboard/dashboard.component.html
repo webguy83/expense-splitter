@@ -11,7 +11,7 @@
     </div>
 
     <!-- Groups List Sidebar component -->
-    <div class="flex-grow overflow-y-auto">
+    <div class="flex-grow max-h-36 md:max-h-none overflow-y-auto">
       <app-group-list 
         [groups]="groups()" 
         [activeId]="activeGroupId()" 
@@ -193,7 +193,7 @@
               type="text" 
               [formField]="groupForm.description" 
               class="w-full px-3 py-2 text-sm bg-[var(--color-bg-primary)] border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] placeholder-[var(--color-text-tertiary)]" 
-              placeholder="e.g. Kyoto Trip 2026, Apartment 4B" />
+              placeholder="e.g. Roommates utility splits" />
           </div>
 
           <!-- Default Currency -->

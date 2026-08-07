@@ -1,38 +1,72 @@
 <div class="flex flex-col py-2">
-  <div class="px-4 py-2 text-xs font-semibold text-[var(--color-text-secondary)] flex items-center justify-between">
-    <span>My Groups</span>
-    <span class="bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)] px-2 py-0.5 rounded-full font-mono text-xs font-semibold">{{ groups().length }}</span>
+  <!-- Section Header -->
+  <div class="px-3 py-2 text-xs md:text-sm font-extrabold uppercase tracking-wider text-[var(--color-text-secondary)] flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="text-[var(--color-accent)]"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <span>My Groups</span>
+      <span class="bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border border-[var(--color-accent)]/20 px-2 py-0.5 rounded-full font-mono text-xs font-bold">{{ groups().length }}</span>
+    </div>
+    <button 
+      type="button" 
+      (click)="onCreate()" 
+      class="text-xs font-semibold text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors cursor-pointer inline-flex items-center gap-1">
+      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+      New
+    </button>
   </div>
 
   @if (groups().length === 0) {
     <div class="px-4 py-6 text-center">
-      <p class="text-xs text-[var(--color-text-tertiary)] font-sans">No groups yet.</p>
+      <p class="text-xs md:text-sm text-[var(--color-text-secondary)] font-sans">No groups yet.</p>
       <button 
         type="button" 
         (click)="onCreate()" 
-        class="mt-2 text-xs font-medium text-[var(--color-accent)] hover:underline cursor-pointer">
-        + Create Group
+        class="mt-2 px-3 py-1.5 bg-[var(--color-accent-subtle)] text-[var(--color-accent)] rounded-md text-xs font-semibold hover:bg-[var(--color-accent)] hover:text-white transition-colors cursor-pointer inline-flex items-center gap-1.5">
+        + Create First Group
       </button>
     </div>
   } @else {
-    <div class="space-y-1 px-2">
+    <!-- Container: horizontal scroll on mobile, vertical stack on desktop -->
+    <div class="flex flex-row md:flex-col overflow-x-auto md:overflow-x-visible md:overflow-y-auto gap-2 md:space-y-1.5 p-2 max-w-full">
       @for (group of groups(); track group.id) {
         <button
           type="button"
           (click)="onSelect(group.id)"
-          [class.bg-[var(--color-bg-tertiary)]]="activeId() === group.id"
-          [class.text-[var(--color-text-primary)]]="activeId() === group.id"
-          class="w-full text-left px-3 py-2.5 rounded-md hover:bg-[var(--color-bg-tertiary)] hover:text-[var(--color-text-primary)] text-[var(--color-text-secondary)] transition-all duration-150 flex flex-col items-start gap-1 cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-focus)] group">
-          <div class="flex justify-between w-full items-center">
-            <span class="text-sm font-semibold truncate pr-2">{{ group.name }}</span>
-            <span class="text-xs font-mono font-medium bg-[var(--color-bg-primary)] text-[var(--color-text-secondary)] px-1.5 py-0.5 rounded border border-[var(--color-border-subtle)]">
+          [class.bg-[var(--color-accent-subtle)]]="activeId() === group.id"
+          [class.border-l-4]="activeId() === group.id"
+          [class.border-l-[var(--color-accent)]]="activeId() === group.id"
+          [class.border-[var(--color-accent)]]="activeId() === group.id"
+          [class.shadow-sm]="activeId() === group.id"
+          [class.bg-[var(--color-surface)]]="activeId() !== group.id"
+          [class.border-[var(--color-border-subtle)]]="activeId() !== group.id"
+          class="w-[220px] md:w-full shrink-0 text-left p-3 rounded-lg border hover:border-[var(--color-border)] hover:bg-[var(--color-bg-tertiary)] transition-all duration-150 flex flex-col gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] group relative">
+          
+          <!-- Top Row: Avatar + Title & Currency -->
+          <div class="flex items-center justify-between w-full gap-2 min-w-0">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <!-- Group Initials Icon Tile -->
+              <div 
+                class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold font-mono shrink-0 shadow-xs"
+                [style.backgroundColor]="getGroupColor(group.name)">
+                {{ getGroupInitials(group.name) }}
+              </div>
+              <span class="text-sm font-bold text-[var(--color-text-primary)] truncate font-sans group-hover:text-[var(--color-accent)] transition-colors">
+                {{ group.name }}
+              </span>
+            </div>
+            <!-- Currency Tag -->
+            <span class="text-xs font-mono font-bold bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] px-2 py-0.5 rounded border border-[var(--color-border)] shrink-0">
               {{ group.currency }}
             </span>
           </div>
-          <div class="flex items-center justify-between w-full text-xs text-[var(--color-text-secondary)]">
-            <span class="truncate max-w-[120px] text-[var(--color-text-tertiary)]">{{ group.description || 'No description' }}</span>
-            <span class="shrink-0 flex items-center gap-1 font-mono">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+
+          <!-- Bottom Row: Legible Description & Member Count Tag -->
+          <div class="flex items-center justify-between w-full text-xs text-[var(--color-text-secondary)] pt-0.5 border-t border-[var(--color-border-subtle)]/60">
+            <span class="text-xs md:text-sm font-normal text-[var(--color-text-secondary)] truncate flex-1 pr-2" [attr.title]="group.description">
+              {{ group.description || 'No description' }}
+            </span>
+            <span class="shrink-0 flex items-center gap-1 font-mono text-xs font-medium text-[var(--color-text-secondary)] bg-[var(--color-bg-secondary)] px-1.5 py-0.5 rounded">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[var(--color-text-tertiary)]"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               {{ group.members.length }}
             </span>
           </div>
@@ -41,3 +75,4 @@
     </div>
   }
 </div>
+
