@@ -13,9 +13,27 @@ import { AuthService } from '../../core/services/auth.service';
 import { ThemeToggleComponent } from '../../shared/components/theme-toggle/theme-toggle.component';
 import { LogoComponent } from '../../shared/components/logo/logo.component';
 
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatCardModule } from '@angular/material/card';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+
 @Component({
   selector: 'app-landing',
-  imports: [CommonModule, FormField, ThemeToggleComponent, LogoComponent],
+  imports: [
+    CommonModule, 
+    FormField, 
+    ThemeToggleComponent, 
+    LogoComponent,
+    MatButtonModule,
+    MatIconModule,
+    MatCardModule,
+    MatToolbarModule,
+    MatFormFieldModule,
+    MatInputModule
+  ],
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.css'
 })

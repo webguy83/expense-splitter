@@ -37,7 +37,7 @@
 
 @theme {
   --font-sans: "Roboto", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+  --font-mono: "Roboto", system-ui, -apple-system, sans-serif;
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -59,8 +59,8 @@
   --radius-full: 9999px;
 }
 
-body {
-  font-family: 'Roboto', sans-serif;
+body, html {
+  font-family: 'Roboto', sans-serif !important;
   margin: 0;
   background-color: var(--color-bg-primary);
   color: var(--color-text-primary);
@@ -83,8 +83,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Tabular monospace figures */
+/* Base Material font for all monospaced elements */
 .font-mono {
   font-variant-numeric: tabular-nums;
-  font-family: 'IBM Plex Mono', monospace !important;
+  font-family: 'Roboto', sans-serif !important;
 }

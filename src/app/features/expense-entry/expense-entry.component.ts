@@ -13,6 +13,14 @@ import { CurrencyService } from '../../core/services/currency.service';
 import { Expense, Split, SplitType, Member } from '../../core/models/group.model';
 import { CurrencyFormatPipe } from '../../shared/pipes/currency-format.pipe';
 
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatCardModule } from '@angular/material/card';
+
 interface FormSplit {
   memberId: string;
   name: string;
@@ -26,7 +34,18 @@ interface FormSplit {
 @Component({
   selector: 'app-expense-entry',
   standalone: true,
-  imports: [CommonModule, FormField, CurrencyFormatPipe],
+  imports: [
+    CommonModule, 
+    FormField, 
+    CurrencyFormatPipe,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatButtonModule,
+    MatIconModule,
+    MatCheckboxModule,
+    MatCardModule
+  ],
   templateUrl: './expense-entry.component.html',
   styleUrl: './expense-entry.component.css'
 })

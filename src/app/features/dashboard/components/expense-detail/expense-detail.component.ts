@@ -3,10 +3,26 @@ import { CommonModule } from '@angular/common';
 import { Group, Expense, Settlement, Member } from '../../../../core/models/group.model';
 import { CurrencyFormatPipe } from '../../../../shared/pipes/currency-format.pipe';
 
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatListModule } from '@angular/material/list';
+import { MatDividerModule } from '@angular/material/divider';
+
 @Component({
   selector: 'app-expense-detail',
   standalone: true,
-  imports: [CommonModule, CurrencyFormatPipe],
+  imports: [
+    CommonModule, 
+    CurrencyFormatPipe,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule,
+    MatChipsModule,
+    MatListModule,
+    MatDividerModule
+  ],
   templateUrl: './expense-detail.component.html',
   styleUrl: './expense-detail.component.css'
 })
