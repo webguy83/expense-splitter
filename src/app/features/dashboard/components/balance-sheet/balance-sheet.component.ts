@@ -5,10 +5,26 @@ import { GroupService } from '../../../../core/services/group.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { CurrencyFormatPipe } from '../../../../shared/pipes/currency-format.pipe';
 
+import { MatCardModule } from '@angular/material/card';
+import { MatListModule } from '@angular/material/list';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatTooltipModule } from '@angular/material/tooltip';
+
 @Component({
   selector: 'app-balance-sheet',
   standalone: true,
-  imports: [CommonModule, CurrencyFormatPipe],
+  imports: [
+    CommonModule, 
+    CurrencyFormatPipe,
+    MatCardModule,
+    MatListModule,
+    MatIconModule,
+    MatButtonModule,
+    MatChipsModule,
+    MatTooltipModule
+  ],
   templateUrl: './balance-sheet.component.html',
   styleUrl: './balance-sheet.component.css'
 })

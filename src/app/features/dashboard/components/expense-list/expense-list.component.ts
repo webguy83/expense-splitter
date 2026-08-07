@@ -3,6 +3,14 @@ import { CommonModule } from '@angular/common';
 import { Group, Expense, Settlement } from '../../../../core/models/group.model';
 import { CurrencyFormatPipe } from '../../../../shared/pipes/currency-format.pipe';
 import { RelativeTimePipe } from '../../../../shared/pipes/relative-time.pipe';
+import { MatTableModule } from '@angular/material/table';
+import { MatIconModule } from '@angular/material/icon';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatSelectModule } from '@angular/material/select';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatButtonModule } from '@angular/material/button';
+import { MatRippleModule } from '@angular/material/core';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 export interface TimelineItem {
   id: string;
@@ -19,7 +27,19 @@ export interface TimelineItem {
 @Component({
   selector: 'app-expense-list',
   standalone: true,
-  imports: [CommonModule, CurrencyFormatPipe, RelativeTimePipe],
+  imports: [
+    CommonModule, 
+    CurrencyFormatPipe, 
+    RelativeTimePipe,
+    MatTableModule,
+    MatIconModule,
+    MatChipsModule,
+    MatSelectModule,
+    MatFormFieldModule,
+    MatButtonModule,
+    MatRippleModule,
+    MatTooltipModule
+  ],
   templateUrl: './expense-list.component.html',
   styleUrl: './expense-list.component.css'
 })
@@ -30,6 +50,8 @@ export class ExpenseListComponent {
 
   viewExpense = output<string>();
   viewSettlement = output<string>();
+
+  displayedColumns: string[] = ['categoryIcon', 'description', 'payer', 'date', 'amount'];
 
   // Filter signals
   filterCategory = signal<string>('all');
@@ -98,6 +120,18 @@ export class ExpenseListComponent {
     const g = this.group();
     const categories = g.expenses.map(e => e.category);
     return Array.from(new Set(categories));
+  });
+
+  totalFilteredExpensesAmount = computed(() => {
+    return this.timelineItems()
+      .filter(item => item.type === 'expense')
+      .reduce((sum, item) => sum + item.amount, 0);
+  });
+
+  totalFilteredSettlementsAmount = computed(() => {
+    return this.timelineItems()
+      .filter(item => item.type === 'settlement')
+      .reduce((sum, item) => sum + item.amount, 0);
   });
 
   selectItem(item: TimelineItem) {

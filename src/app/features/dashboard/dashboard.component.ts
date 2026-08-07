@@ -17,6 +17,13 @@ import { LogoComponent } from '../../shared/components/logo/logo.component';
 // Signals Forms Imports for modals inside dashboard
 import { form, FormField, submit, required, email } from '@angular/forms/signals';
 
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatCardModule } from '@angular/material/card';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatDividerModule } from '@angular/material/divider';
+
 @Component({
   selector: 'app-dashboard',
   imports: [
@@ -30,7 +37,13 @@ import { form, FormField, submit, required, email } from '@angular/forms/signals
     ExpenseEntryComponent,
     SettleUpComponent,
     ThemeToggleComponent,
-    LogoComponent
+    LogoComponent,
+    MatToolbarModule,
+    MatButtonModule,
+    MatIconModule,
+    MatCardModule,
+    MatTooltipModule,
+    MatDividerModule
   ],
   host: {
     '(document:keydown)': 'handleGlobalKeyDown($event)'

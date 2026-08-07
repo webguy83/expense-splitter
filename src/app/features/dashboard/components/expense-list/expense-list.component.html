@@ -1,123 +1,141 @@
 <div class="space-y-4">
   <!-- Filters Bar -->
-  <div class="flex flex-wrap gap-3 pb-3 border-b border-[var(--color-border-subtle)]">
-    <!-- Category Filter -->
-    <div class="flex items-center gap-2">
-      <span class="text-xs font-semibold text-[var(--color-text-secondary)] font-sans">Category:</span>
-      <select 
-        aria-label="Filter by category"
-        (change)="setCategoryFilter($any($event.target).value)" 
-        class="text-xs font-medium bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-md px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] cursor-pointer text-[var(--color-text-primary)]">
-        <option value="all">All Categories</option>
-        @for (cat of groupCategories(); track cat) {
-          <option [value]="cat">{{ cat }}</option>
-        }
-      </select>
+  <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--color-border-subtle)]">
+    <div class="flex flex-wrap items-center gap-3">
+      <!-- Category Filter -->
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-semibold text-[var(--color-text-secondary)] font-sans">Category:</span>
+        <select 
+          aria-label="Filter by category"
+          (change)="setCategoryFilter($any($event.target).value)" 
+          class="text-xs font-medium bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-md px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] cursor-pointer text-[var(--color-text-primary)]">
+          <option value="all">All Categories</option>
+          @for (cat of groupCategories(); track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Member Filter -->
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-semibold text-[var(--color-text-secondary)] font-sans">Member:</span>
+        <select 
+          aria-label="Filter by member"
+          (change)="setMemberFilter($any($event.target).value)" 
+          class="text-xs font-medium bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-md px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] cursor-pointer text-[var(--color-text-primary)]">
+          <option value="all">Everyone</option>
+          @for (mem of group().members; track mem.id) {
+            <option [value]="mem.id">{{ mem.name }}</option>
+          }
+        </select>
+      </div>
     </div>
 
-    <!-- Member Filter -->
-    <div class="flex items-center gap-2 ml-0 sm:ml-4">
-      <span class="text-xs font-semibold text-[var(--color-text-secondary)] font-sans">Member:</span>
-      <select 
-        aria-label="Filter by member"
-        (change)="setMemberFilter($any($event.target).value)" 
-        class="text-xs font-medium bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-md px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-[var(--color-focus)] cursor-pointer text-[var(--color-text-primary)]">
-        <option value="all">Everyone</option>
-        @for (mem of group().members; track mem.id) {
-          <option [value]="mem.id">{{ mem.name }}</option>
-        }
-      </select>
+    <!-- Summary Stats Pill Badge -->
+    <div class="flex items-center gap-2 text-xs font-mono text-[var(--color-text-secondary)] bg-[var(--color-bg-secondary)] px-3 py-1 rounded-md border border-[var(--color-border-subtle)]">
+      <span>Filtered Total:</span>
+      <span class="font-bold text-[var(--color-accent)]">{{ totalFilteredExpensesAmount() | currencyFormat: group().currency }}</span>
     </div>
   </div>
 
-  <!-- Timeline List -->
+  <!-- Spreadsheet MatTable -->
   @if (timelineItems().length === 0) {
     <div class="py-12 text-center text-xs text-[var(--color-text-secondary)] font-sans">
-      No items match the filters.
+      No activity items match the selected filters.
     </div>
   } @else {
-    <div class="divide-y divide-[var(--color-border-subtle)]">
-      @for (item of timelineItems(); track item.id) {
-        <button
-          type="button"
-          (click)="selectItem(item)"
-          [class.bg-[var(--color-bg-tertiary)]]="selectedExpenseId() === item.id || selectedSettlementId() === item.id"
-          class="w-full text-left py-3 px-2.5 -mx-2.5 rounded-md hover:bg-[var(--color-bg-tertiary)] flex items-center justify-between gap-4 transition-all duration-150 cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-focus)] group">
-          
-          <div class="flex items-center gap-3 min-w-0">
-            <!-- Icon indicator based on transaction type -->
+    <div class="overflow-x-auto border border-[var(--color-border-subtle)] rounded-lg">
+      <table mat-table [dataSource]="timelineItems()" class="w-full !bg-[var(--color-surface)]">
+        
+        <!-- Category Icon Column -->
+        <ng-container matColumnDef="categoryIcon">
+          <th mat-header-cell *matHeaderCellDef class="!text-[var(--color-text-secondary)] !font-semibold !text-xs uppercase tracking-wider !py-3 !px-4">Type</th>
+          <td mat-cell *matCellDef="let item" class="!py-3 !px-4">
             @if (item.type === 'expense') {
               <div class="w-8 h-8 rounded-lg bg-[var(--color-bg-secondary)] flex items-center justify-center shrink-0 border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)]">
-                <!-- Predefined categories SVGs or fallbacks -->
-                @switch (item.category) {
-                  @case ('Food & Drink') {
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20 M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                  }
-                  @case ('Transport') {
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2 M7 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z M17 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
-                  }
-                  @case ('Accommodation') {
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22V4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v18 M10 8h4 M10 12h4 M10 16h4 M6 8h2 M6 12h2 M6 16h2 M16 8h2 M16 12h2 M16 16h2"/></svg>
-                  }
-                  @case ('Housing') {
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                  }
-                  @case ('Entertainment') {
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="3" rx="2"/><line x1="6" x2="6.01" y1="21" y2="21"/><line x1="10" x2="14" y1="21" y2="21"/><line x1="18" x2="18.01" y1="21" y2="21"/></svg>
-                  }
-                  @case ('Shopping') {
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" x2="21" y1="6" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-                  }
-                  @case ('Utilities') {
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                  }
-                  @case ('Groceries') {
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-                  }
-                  @default {
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>
-                  }
-                }
+                <mat-icon class="!w-4 !h-4 !text-base">receipt_long</mat-icon>
               </div>
             } @else {
-              <!-- Settlement Check icon -->
-              <div class="w-8 h-8 rounded-lg bg-[var(--color-bg-secondary)] flex items-center justify-center shrink-0 border border-[var(--color-border-subtle)] text-[var(--color-success)]">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              <div class="w-8 h-8 rounded-lg bg-[var(--color-owed-subtle)] flex items-center justify-center shrink-0 border border-[var(--color-owed)]/30 text-[var(--color-success)]">
+                <mat-icon class="!w-4 !h-4 !text-base">check_circle</mat-icon>
               </div>
             }
+          </td>
+          <td mat-footer-cell *matFooterCellDef class="!py-3 !px-4 font-extrabold text-xs uppercase tracking-wider text-[var(--color-text-primary)]">
+            Total
+          </td>
+        </ng-container>
 
-            <div class="min-w-0 flex flex-col gap-0.5">
-              <span class="text-sm font-semibold truncate text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)] transition-colors">
+        <!-- Description Column -->
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef class="!text-[var(--color-text-secondary)] !font-semibold !text-xs uppercase tracking-wider !py-3 !px-4">Description</th>
+          <td mat-cell *matCellDef="let item" class="!py-3 !px-4">
+            <div class="flex flex-col">
+              <span class="text-sm font-bold text-[var(--color-text-primary)] hover:text-[var(--color-accent)] transition-colors">
                 {{ item.title }}
               </span>
-              
-              <div class="flex items-center gap-1.5 text-xs text-[var(--color-text-secondary)]">
-                <span [attr.title]="item.date | date: 'medium'">
-                  {{ item.date | relativeTime }}
+              @if (item.type === 'expense') {
+                <span class="text-xs text-[var(--color-text-secondary)] capitalize">
+                  {{ item.category }} • {{ item.splitType }} split
                 </span>
-                <span>•</span>
-                <span>Paid by {{ item.payerName }}</span>
-                @if (item.type === 'expense') {
-                  <span>•</span>
-                  <span class="bg-[var(--color-bg-secondary)] border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] px-1.5 py-0.5 rounded text-[11px] font-medium capitalize">
-                    {{ item.splitType }}
-                  </span>
-                }
-              </div>
+              } @else {
+                <span class="text-xs text-[var(--color-success)]">
+                  Settlement Payment
+                </span>
+              }
             </div>
-          </div>
+          </td>
+          <td mat-footer-cell *matFooterCellDef class="!py-3 !px-4 font-mono text-xs text-[var(--color-text-secondary)]">
+            {{ timelineItems().length }} activity items recorded
+          </td>
+        </ng-container>
 
-          <!-- Currency Amount displays in monospace -->
-          <div class="text-right shrink-0">
-            <span class="font-mono text-sm font-semibold" 
-              [class.text-[var(--color-text-primary)]]="item.type === 'expense'"
-              [class.text-[var(--color-success)]]="item.type === 'settlement'">
-              {{ item.amount | currencyFormat: item.currency }}
-            </span>
-          </div>
+        <!-- Payer Column -->
+        <ng-container matColumnDef="payer">
+          <th mat-header-cell *matHeaderCellDef class="!text-[var(--color-text-secondary)] !font-semibold !text-xs uppercase tracking-wider !py-3 !px-4">Paid By</th>
+          <td mat-cell *matCellDef="let item" class="!py-3 !px-4 text-xs font-semibold text-[var(--color-text-secondary)] font-sans">
+            {{ item.payerName }}
+          </td>
+          <td mat-footer-cell *matFooterCellDef class="!py-3 !px-4 text-xs text-[var(--color-text-tertiary)]">
+            -
+          </td>
+        </ng-container>
 
-        </button>
-      }
+        <!-- Date Column -->
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef class="!text-[var(--color-text-secondary)] !font-semibold !text-xs uppercase tracking-wider !py-3 !px-4">Date</th>
+          <td mat-cell *matCellDef="let item" class="!py-3 !px-4 text-xs text-[var(--color-text-secondary)] font-sans" [attr.title]="item.date | date: 'medium'">
+            {{ item.date | relativeTime }}
+          </td>
+          <td mat-footer-cell *matFooterCellDef class="!py-3 !px-4 text-xs text-[var(--color-text-tertiary)]">
+            -
+          </td>
+        </ng-container>
+
+        <!-- Amount Column -->
+        <ng-container matColumnDef="amount">
+          <th mat-header-cell *matHeaderCellDef class="!text-[var(--color-text-secondary)] !font-semibold !text-xs uppercase tracking-wider !py-3 !px-4 text-right">Amount</th>
+          <td mat-cell *matCellDef="let item" class="!py-3 !px-4 text-right font-mono text-sm font-bold"
+            [class.text-[var(--color-text-primary)]]="item.type === 'expense'"
+            [class.text-[var(--color-success)]]="item.type === 'settlement'">
+            {{ item.amount | currencyFormat: item.currency }}
+          </td>
+          <td mat-footer-cell *matFooterCellDef class="!py-3 !px-4 text-right font-mono text-sm font-extrabold text-[var(--color-accent)]">
+            {{ totalFilteredExpensesAmount() | currencyFormat: group().currency }}
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns" class="!bg-[var(--color-bg-secondary)] border-b border-[var(--color-border)]"></tr>
+        <tr 
+          mat-row 
+          *matRowDef="let row; columns: displayedColumns;" 
+          (click)="selectItem(row)"
+          [class.!bg-[var(--color-accent-subtle)]]="selectedExpenseId() === row.id || selectedSettlementId() === row.id"
+          class="hover:!bg-[var(--color-bg-tertiary)] cursor-pointer transition-colors border-b border-[var(--color-border-subtle)]">
+        </tr>
+        <tr mat-footer-row *matFooterRowDef="displayedColumns" class="!bg-[var(--color-bg-secondary)] border-t-2 border-[var(--color-border)] font-bold"></tr>
+      </table>
     </div>
   }
 </div>
+
