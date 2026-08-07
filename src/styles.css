@@ -97,6 +97,42 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Force Manrope font & clean dark graphite surfaces on Angular Material components */
+.mat-mdc-card,
+.mat-mdc-table,
+.mat-mdc-cell,
+.mat-mdc-header-cell,
+.mat-mdc-footer-cell,
+.mat-mdc-button,
+.mat-toolbar,
+.mat-mdc-menu-item,
+.mat-mdc-chip,
+.mat-mdc-nav-list {
+  font-family: var(--font-sans) !important;
+}
+
+.mat-mdc-card {
+  box-shadow: none !important;
+  background-color: var(--color-surface) !important;
+  color: var(--color-text-primary) !important;
+}
+
+/* Material Icon font enforcement */
+.mat-icon,
+.material-icons {
+  font-family: 'Material Icons' !important;
+  font-weight: normal;
+  font-style: normal;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+}
+
 /* Support tabular-nums for monospaced figures */
 .font-mono {
   font-variant-numeric: tabular-nums;
