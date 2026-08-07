@@ -1,65 +1,52 @@
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
   <!-- Card 1: Total Spent -->
-  <mat-card class="!bg-[var(--color-surface)] !border !border-[var(--color-border-subtle)] !shadow-2xs flex flex-col justify-between !rounded-lg !p-3.5">
-    <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-[var(--color-text-secondary)] font-sans">Total Group Spent</span>
-      <div class="w-7 h-7 rounded-md bg-[var(--color-accent-subtle)] border border-[var(--color-accent)]/20 flex items-center justify-center text-[var(--color-accent)] shrink-0">
-        <mat-icon class="!w-4 !h-4 !text-sm">payments</mat-icon>
+  <mat-card appearance="outlined" class="!bg-[var(--color-surface)]">
+    <mat-card-header class="!pb-0">
+      <mat-icon matCardAvatar class="!text-[var(--color-accent)]">payments</mat-icon>
+      <mat-card-title class="!text-xs !font-medium !text-[var(--color-text-secondary)]">Total Group Spent</mat-card-title>
+    </mat-card-header>
+    <mat-card-content class="!pt-3">
+      <div class="font-mono text-xl font-bold text-[var(--color-text-primary)]">
+        {{ metrics().totalSpent | currencyFormat: currency() }}
       </div>
-    </div>
-    <div class="font-mono text-lg sm:text-xl font-bold tracking-tight text-[var(--color-text-primary)] mt-2">
-      {{ metrics().totalSpent | currencyFormat: currency() }}
-    </div>
+    </mat-card-content>
   </mat-card>
 
   <!-- Card 2: Your Total Paid -->
-  <mat-card class="!bg-[var(--color-surface)] !border !border-[var(--color-border-subtle)] !shadow-2xs flex flex-col justify-between !rounded-lg !p-3.5">
-    <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-[var(--color-text-secondary)] font-sans">Your Total Paid</span>
-      <div class="w-7 h-7 rounded-md bg-[var(--color-accent-subtle)] border border-[var(--color-accent)]/20 flex items-center justify-center text-[var(--color-accent)] shrink-0">
-        <mat-icon class="!w-4 !h-4 !text-sm">account_balance_wallet</mat-icon>
+  <mat-card appearance="outlined" class="!bg-[var(--color-surface)]">
+    <mat-card-header class="!pb-0">
+      <mat-icon matCardAvatar class="!text-[var(--color-accent)]">account_balance_wallet</mat-icon>
+      <mat-card-title class="!text-xs !font-medium !text-[var(--color-text-secondary)]">Your Total Paid</mat-card-title>
+    </mat-card-header>
+    <mat-card-content class="!pt-3">
+      <div class="font-mono text-xl font-bold text-[var(--color-text-primary)]">
+        {{ metrics().userPaid | currencyFormat: currency() }}
       </div>
-    </div>
-    <div class="font-mono text-lg sm:text-xl font-bold tracking-tight text-[var(--color-text-primary)] mt-2">
-      {{ metrics().userPaid | currencyFormat: currency() }}
-    </div>
+    </mat-card-content>
   </mat-card>
 
   <!-- Card 3: Your Balance -->
-  <mat-card 
+  <mat-card appearance="outlined" 
     [class.!bg-[var(--color-owed-subtle)]]="metrics().userBalance > 0.005"
-    [class.!border-[var(--color-owed)]/50]="metrics().userBalance > 0.005"
     [class.!bg-[var(--color-owe-subtle)]]="metrics().userBalance < -0.005"
-    [class.!border-[var(--color-owe)]/50]="metrics().userBalance < -0.005"
-    [class.!bg-[var(--color-surface)]]="metrics().userBalance >= -0.005 && metrics().userBalance <= 0.005"
-    class="!border !border-[var(--color-border-subtle)] !shadow-2xs flex flex-col justify-between !rounded-lg !p-3.5 transition-all duration-150">
-    <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-[var(--color-text-secondary)] font-sans">Your Net Balance</span>
+    [class.!bg-[var(--color-surface)]]="metrics().userBalance >= -0.005 && metrics().userBalance <= 0.005">
+    <mat-card-header class="!pb-0">
+      <mat-icon matCardAvatar 
+        [class.!text-[var(--color-owed)]]="metrics().userBalance > 0.005"
+        [class.!text-[var(--color-owe)]]="metrics().userBalance < -0.005">
+        @if (metrics().userBalance > 0.005) { trending_up } @else if (metrics().userBalance < -0.005) { trending_down } @else { check_circle }
+      </mat-icon>
+      <mat-card-title class="!text-xs !font-medium !text-[var(--color-text-secondary)]">Your Net Balance</mat-card-title>
+    </mat-card-header>
+    <mat-card-content class="!pt-3">
       <div 
         [class.text-[var(--color-owed)]]="metrics().userBalance > 0.005"
         [class.text-[var(--color-owe)]]="metrics().userBalance < -0.005"
-        [class.bg-[var(--color-bg-secondary)]]="metrics().userBalance >= -0.005 && metrics().userBalance <= 0.005"
-        [class.text-[var(--color-text-tertiary)]]="metrics().userBalance >= -0.005 && metrics().userBalance <= 0.005"
-        class="w-7 h-7 rounded-md flex items-center justify-center shrink-0">
-        <mat-icon class="!w-4 !h-4 !text-sm">
-          @if (metrics().userBalance > 0.005) { trending_up } @else if (metrics().userBalance < -0.005) { trending_down } @else { check_circle }
-        </mat-icon>
-      </div>
-    </div>
-    
-    <div class="mt-1.5 flex flex-col">
-      <span 
-        [class.text-[var(--color-owed)]]="metrics().userBalance > 0.005"
-        [class.text-[var(--color-owe)]]="metrics().userBalance < -0.005"
         [class.text-[var(--color-text-primary)]]="metrics().userBalance >= -0.005 && metrics().userBalance <= 0.005"
-        class="font-mono text-lg sm:text-xl font-bold tracking-tight">
+        class="font-mono text-xl font-bold">
         {{ metrics().userBalance | currencyFormat: currency() }}
-      </span>
-      
-      <span class="text-[11px] font-semibold mt-0.5" 
-        [class.text-[var(--color-owed)]]="metrics().userBalance > 0.005"
-        [class.text-[var(--color-owe)]]="metrics().userBalance < -0.005"
-        [class.text-[var(--color-text-tertiary)]]="metrics().userBalance >= -0.005 && metrics().userBalance <= 0.005">
+      </div>
+      <div class="text-xs text-[var(--color-text-secondary)] mt-1 font-sans">
         @if (metrics().userBalance > 0.005) {
           You are owed money
         } @else if (metrics().userBalance < -0.005) {
@@ -67,8 +54,8 @@
         } @else {
           All settled up
         }
-      </span>
-    </div>
+      </div>
+    </mat-card-content>
   </mat-card>
 </div>
 
