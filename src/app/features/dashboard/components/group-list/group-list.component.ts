@@ -2,6 +2,13 @@ import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Group } from '../../../../core/models/group.model';
 
+import { MatListModule } from '@angular/material/list';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatBadgeModule } from '@angular/material/badge';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatRippleModule } from '@angular/material/core';
+
 const GROUP_COLORS = [
   '#5B8DEF', // Electric Blue
   '#36D29A', // Mint Green
@@ -15,7 +22,15 @@ const GROUP_COLORS = [
 @Component({
   selector: 'app-group-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [
+    CommonModule,
+    MatListModule,
+    MatIconModule,
+    MatButtonModule,
+    MatBadgeModule,
+    MatChipsModule,
+    MatRippleModule
+  ],
   templateUrl: './group-list.component.html',
   styleUrl: './group-list.component.css'
 })

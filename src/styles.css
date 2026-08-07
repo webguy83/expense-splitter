@@ -1,5 +1,24 @@
+@import "@angular/material/prebuilt-themes/azure-blue.css";
 @import "tailwindcss";
 @import "./tokens.css";
+
+/* Angular Material M3 custom token integration for dark graphite palette */
+:root {
+  --mat-sys-primary: var(--color-accent);
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: var(--color-accent-subtle);
+  --mat-sys-on-primary-container: var(--color-accent);
+
+  --mat-sys-surface: var(--color-surface);
+  --mat-sys-on-surface: var(--color-text-primary);
+  --mat-sys-surface-container: var(--color-surface);
+  --mat-sys-surface-container-high: var(--color-bg-tertiary);
+  --mat-sys-background: var(--color-bg-primary);
+  --mat-sys-on-background: var(--color-text-primary);
+
+  --mat-sys-outline: var(--color-border);
+  --mat-sys-outline-variant: var(--color-border-subtle);
+}
 
 @theme inline {
   --color-bg-primary: var(--color-bg-primary);

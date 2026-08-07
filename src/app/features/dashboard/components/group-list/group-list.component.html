@@ -39,6 +39,8 @@
           [class.shadow-sm]="activeId() === group.id"
           [class.bg-[var(--color-surface)]]="activeId() !== group.id"
           [class.border-[var(--color-border-subtle)]]="activeId() !== group.id"
+          matRipple
+          [matRippleColor]="'rgba(91, 141, 239, 0.15)'"
           class="w-[220px] md:w-full shrink-0 text-left p-3 rounded-lg border hover:border-[var(--color-border)] hover:bg-[var(--color-bg-tertiary)] transition-all duration-150 flex flex-col gap-2 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)] group relative">
           
           <!-- Top Row: Avatar + Title & Currency -->
